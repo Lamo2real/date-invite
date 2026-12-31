@@ -8,7 +8,7 @@ Parameters:
     Type: String
   Subject:
     Type: String
-    Default: "repo:Lamo2real@143636021/date-invite@1520005534ef:refs/heads/main"
+    Default: "repo:Lamo2real@143636021/date-invite@1520005534:ref:refs/heads/main"
 
 Resources:
   PublishRole:

@@ -15,8 +15,10 @@ export BUCKET DISTRIBUTION
 ./publish.sh
 echo "URL: $URL"
 
+# Only this repository's main branch may use the role.
+SUBJECT="$(gh api repos/Lamo2real/date-invite/actions/oidc/customization/sub --jq .sub_claim_prefix):ref:refs/heads/main"
 aws cloudformation deploy --stack-name date-invite-pipeline --template-file pipeline-role.yaml --capabilities CAPABILITY_IAM --no-fail-on-empty-changeset \
-  --parameter-overrides "Bucket=$BUCKET" "Distribution=$DISTRIBUTION"
+  --parameter-overrides "Bucket=$BUCKET" "Distribution=$DISTRIBUTION" "Subject=$SUBJECT"
 REPO=Lamo2real/date-invite
 gh variable set AWS_ROLE_ARN --repo "$REPO" --body "$(out date-invite-pipeline RoleArn)"
 gh variable set BUCKET --repo "$REPO" --body "$BUCKET"
