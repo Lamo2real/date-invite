@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>En fråga till dig</title>
+<meta name="robots" content="noindex,nofollow">
+<style>
+:root{color-scheme:dark;--bg:#1c040d;--card:#360b1cee;--ink:#fff1f0;--soft:#ecc0c8;--rose:#cf2350;--blush:#ffb3c4;--line:#7a2a43}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;background:radial-gradient(circle at 50% 12%,#7d1c38,#430c20 45%,var(--bg) 90%) fixed;color:var(--ink);font:17px/1.5 Georgia,serif;text-align:center;overflow-x:hidden}
+h1{overflow-wrap:anywhere;font-size:clamp(26px,7vw,36px);line-height:1.2;margin:8px 0 12px;font-weight:400;font-style:italic}
+p{margin:0 0 16px;color:var(--soft)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+main{width:min(440px,100%);background:var(--card);border:1px solid var(--line);border-radius:28px;padding:32px 24px;box-shadow:0 24px 70px #000a,0 0 60px #ff5c8a22}
+[hidden]{display:none!important}
+section{animation:in .5s ease both}
+@keyframes in{from{opacity:0;transform:translateY(14px)}}
+.big{font-size:64px;line-height:1}
+.row{display:flex;gap:14px;justify-content:center;margin-top:24px;min-height:52px}
+button,.btn{font:600 17px Georgia,serif;border-radius:99px;padding:13px 30px;border:2px solid var(--rose);cursor:pointer;background:var(--rose);color:#fff;text-decoration:none;display:inline-block;touch-action:manipulation}
+button:focus-visible,.btn:focus-visible,input:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.ghost{background:transparent;color:var(--blush);border-color:var(--blush)}
+#no.run{background:#360b1c}
+#yes{animation:pulse 1.8s ease-in-out infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 10px #ff5c8a26,0 0 34px #ff5c8a88}}
+#no.run{position:fixed;z-index:5;margin:0;transition:left .18s,top .18s}
+label{display:block;text-align:left;margin:14px 0 4px;font-size:15px}
+input{width:100%;font:17px Georgia,serif;padding:12px;border-radius:14px;border:2px solid var(--line);background:#240611;color:var(--ink);min-height:50px}
+#err{color:var(--blush);min-height:24px;margin:10px 0 0}
+</style>
+<main>
+  <section id="s1">
+    <div class="big" aria-hidden="true">🌹</div>
+    <h1 id="ask">Vill du gå på dejt med mig?</h1>
+    <p>Jag kan fortsätta undra. Men jag har dig hellre mitt emot mig, i skenet av levande ljus, med all min uppmärksamhet på dig.</p>
+    <div class="row"><button id="yes">Ja</button><button id="no" class="ghost">Nej</button></div>
+    <p id="tease" aria-live="polite" style="margin:18px 0 0;min-height:26px"></p>
+  </section>
+
+  <section id="s2" hidden>
+    <div class="big" aria-hidden="true">💐</div>
+    <h1 id="good">Bra svar. När får jag ha dig för mig själv?</h1>
+    <p>Du väljer stunden. Jag tar hand om resten.</p>
+    <form id="form" novalidate>
+      <label for="date">Datum</label><input type="date" id="date" required>
+      <label for="time">Tid</label><input type="time" id="time" required>
+      <p id="err" role="alert"></p>
+      <button type="submit" id="confirm">Skicka</button>
+    </form>
+  </section>
+
+  <section id="s3" hidden>
+    <style>
+    svg{width:210px;max-width:70%;overflow:visible}
+    .tail{transform-origin:150px 150px;animation:wag .35s ease-in-out infinite alternate}
+    @keyframes wag{from{transform:rotate(-12deg)}to{transform:rotate(18deg)}}
+    .dog{transform-origin:100px 190px;animation:dance 1.2s ease-in-out infinite}
+    @keyframes dance{0%,100%{transform:rotate(-7deg)}25%{transform:translateY(-14px)}50%{transform:rotate(7deg)}75%{transform:translateY(-14px) scale(1.04,.97)}}
+    .shades{animation:drop .9s cubic-bezier(.3,1.5,.5,1) 1.1s backwards}
+    .bow{animation:drop .9s cubic-bezier(.3,1.5,.5,1) 1.9s backwards}
+    @keyframes drop{from{transform:translateY(-320px) rotate(50deg);opacity:0}30%{opacity:1}}
+    #status.done{color:#d9ffe6;background:#0f5132;border:1px solid #4ade80;border-radius:16px;padding:12px 14px;font-weight:700;animation:pop .5s cubic-bezier(.3,1.6,.5,1)}
+    #news{min-height:76px;display:flex;align-items:center;justify-content:center;border:1px dashed #ffb3c466;border-radius:16px;padding:10px 14px;color:var(--ink);font-style:italic}
+    #news.pop{animation:pop .5s cubic-bezier(.3,1.6,.5,1)}
+    @keyframes pop{from{transform:scale(.6) rotate(-4deg);opacity:0}}
+    #when::first-letter{text-transform:uppercase}
+    #when{font-size:21px;color:var(--ink);font-weight:700}
+    .send{display:flex;flex-direction:column;gap:10px;align-items:center}
+    </style>
+    <svg viewBox="0 0 200 200" role="img" aria-label="En glad valp med en ros">
+      <g class="dog">
+        <path class="tail" d="M145 160q35-5 32-40" fill="none" stroke="#c98a52" stroke-width="13" stroke-linecap="round"/>
+        <ellipse cx="100" cy="158" rx="52" ry="38" fill="#e0a86c"/>
+        <ellipse cx="100" cy="166" rx="28" ry="28" fill="#fbe6c8"/>
+        <ellipse cx="75" cy="192" rx="19" ry="10" fill="#fbe6c8"/><ellipse cx="125" cy="192" rx="19" ry="10" fill="#fbe6c8"/>
+        <circle cx="100" cy="82" r="52" fill="#e0a86c"/>
+        <ellipse cx="47" cy="85" rx="19" ry="38" fill="#a9673a" transform="rotate(18 47 85)"/>
+        <ellipse cx="153" cy="85" rx="19" ry="38" fill="#a9673a" transform="rotate(-18 153 85)"/>
+        <ellipse cx="100" cy="103" rx="30" ry="23" fill="#fbe6c8"/>
+        <path d="M71 74q9-11 18 0M111 74q9-11 18 0" fill="none" stroke="#3b1f14" stroke-width="5" stroke-linecap="round"/>
+        <ellipse cx="100" cy="92" rx="12" ry="9" fill="#3b1f14"/><circle cx="96" cy="89" r="2.5" fill="#fff"/>
+        <path d="M87 111q13 25 26 0z" fill="#ef6f86"/>
+        <circle cx="66" cy="96" r="7" fill="#f58ca0" opacity=".6"/><circle cx="134" cy="96" r="7" fill="#f58ca0" opacity=".6"/>
+        <path d="M90 118L45 137" stroke="#3f7d46" stroke-width="4" stroke-linecap="round"/>
+        <circle cx="44" cy="137" r="15" fill="#c81e4f"/>
+        <path d="M37 137q7-11 14 0q-7 8-10 1q3-5 6-1" fill="none" stroke="#ffd0da" stroke-width="2.5"/>
+        <g class="bow"><path d="M100 136L78 125V148zM100 136L122 125V148z" fill="#cf2350" stroke="#7a1030" stroke-width="2" stroke-linejoin="round"/><circle cx="100" cy="136" r="5" fill="#ff8fb0"/></g>
+        <g class="shades"><path d="M52 66H148" stroke="#120208" stroke-width="5"/><path d="M61 65H96V73Q94 87 79 87T61 73zM104 65H139V73Q137 87 121 87T104 73z" fill="#120208"/><path d="M68 70l9 0-6 9zM111 70l9 0-6 9z" fill="#ffffff55"/></g>
+      </g>
+    </svg>
+    <h1 id="itsdate">Det är en dejt.</h1>
+    <p id="when"></p>
+    <p id="status" role="status"></p>
+    <p id="news"></p>
+    <p>Ta på dig något som får dig att känna dig oemotståndlig. Jag ska göra mitt bästa för att hålla kvar blicken i dina ögon.</p>
+    <div class="send" id="send" hidden>
+      <a class="btn" id="wa" target="_blank" rel="noopener">Skicka på WhatsApp</a>
+      <button class="ghost" id="copy">Kopiera mitt svar</button>
+    </div>
+    <p id="msg" hidden style="margin:14px 0 0;font-size:15px;user-select:all"></p>
+    <button class="ghost" id="back" style="margin-top:12px;border:0;text-decoration:underline;font-size:15px">Ändra tiden</button>
+  </section>
+</main>
+
+<style>
+.bloom,.spark{position:fixed;pointer-events:none;line-height:1}
+.bloom{z-index:20;width:80px;height:80px;margin:-40px 0 0 -40px}
+.spark{z-index:21;margin:-.5em 0 0 -.5em}
+#s3.glow svg{animation:glow 1.6s ease-in-out infinite alternate}
+@keyframes glow{from{filter:drop-shadow(0 0 4px #ff8fb055)}to{filter:drop-shadow(0 0 22px #ff5c8acc)}}
+.petal{position:fixed;top:-40px;pointer-events:none;animation:fall linear forwards;z-index:10}
+@keyframes fall{to{transform:translate(var(--x),110vh) rotate(420deg)}}
+@media (prefers-reduced-motion:reduce){.petal{display:none}}
+</style>
+
+<script>
+const $=id=>document.getElementById(id);
+const no=$('no'),yes=$('yes');
+const news=["Senaste nytt: man sedd dansande ensam i sitt kök.","Han har strukit en skjorta. Han äger inget strykjärn.","Valpen tog på sig fluga. Ingen bad honom.","Just nu övar han sitt leende i brödrosten.","Stadens rosor känner sig plötsligt underklädda.","Han bad valpen spela cool. Det gick sådär."];
+function nextNews(){
+  const n=$('news');n.textContent=news[headline++%news.length];
+  n.classList.remove('pop');n.offsetWidth;n.classList.add('pop');
+}
+const lines=["Försiktigt. Jag gillar utmaningar.","Så nära. Ditt leende avslöjade dig.","Svårflörtad? Det klär dig.","Till och med knappen vill att vi äter middag.","Jag har tålamod. Du är värd det.","Ett ja skulle klä dig så bra."];
+let tries=0,ticker,headline=0,state={step:1,name:'',date:'',time:''},rain;
+
+function jump(e){
+  e.preventDefault();
+  if(!no.classList.contains('run')){
+    const r=no.getBoundingClientRect(),gap=document.createElement('span');
+    gap.style.width=r.width+'px';no.after(gap);
+    no.style.left=r.left+'px';no.style.top=r.top+'px';
+    document.body.appendChild(no);no.classList.add('run');no.offsetWidth;
+  }
+  const w=no.offsetWidth,h=no.offsetHeight,y=yes.getBoundingClientRect(),old=no.getBoundingClientRect();
+  const W=document.documentElement.clientWidth,H=window.innerHeight;
+  let x,t;
+  for(let i=0;i<60;i++){
+    x=12+Math.random()*Math.max(0,W-w-24);t=12+Math.random()*Math.max(0,H-h-24);
+    const hitsYes=x<y.right+20&&x+w>y.left-20&&t<y.bottom+20&&t+h>y.top-20;
+    if(!hitsYes&&Math.hypot(x-old.left,t-old.top)>110)break;
+  }
+  no.style.left=x+'px';no.style.top=t+'px';
+  $('tease').textContent=lines[tries++%lines.length];
+}
+no.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')jump(e)});
+no.addEventListener('pointerdown',jump);
+no.addEventListener('touchstart',e=>e.preventDefault(),{passive:false});
+no.addEventListener('click',jump);
+
+function petals(n){
+  for(let i=0;i<n;i++){
+    const p=document.createElement('span');
+    p.className='petal';p.setAttribute('aria-hidden','true');
+    p.textContent=['🌹','🌸','🌷','❤️','💕','🌺'][i%6];
+    p.style.left=Math.random()*95+'vw';p.style.fontSize=16+Math.random()*18+'px';
+    p.style.setProperty('--x',(Math.random()*120-60)+'px');
+    p.style.animationDuration=3+Math.random()*4+'s';p.style.animationDelay=Math.random()*2+'s';
+    p.onanimationend=()=>p.remove();
+    document.body.appendChild(p);
+  }
+}
+
+// A heart blooms out of the button, fills the screen, then melts away to show the puppy.
+let busy=false;
+function celebrate(){
+  if(busy)return;
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches||!document.body.animate)return show(3);
+  busy=true;
+  const r=$('confirm').getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;
+  const heart=document.createElement('div');
+  heart.className='bloom';heart.setAttribute('aria-hidden','true');
+  heart.innerHTML='<svg viewBox="0 0 32 32" style="width:100%;max-width:none;display:block"><path fill="#c81e4f" d="M16 29C5 20 1 15 1 9.500A7.500 7.500 0 0 1 16 7a7.500 7.500 0 0 1 15 2.500C31 15 27 20 16 29z"/></svg>';
+  heart.style.left=x+'px';heart.style.top=y+'px';document.body.appendChild(heart);
+  const cx=innerWidth/2-x,cy=innerHeight/2-y,big=Math.max(innerWidth,innerHeight)/80*4;
+  heart.animate([
+    {transform:'scale(0)'},{transform:'scale(1.6)',offset:.25},{transform:'scale(1.2)',offset:.4},{transform:'scale(1.9)',offset:.55},
+    {transform:`translate(${cx}px,${cy}px) scale(${big})`}
+  ],{duration:1300,easing:'ease-in-out',fill:'forwards'});
+  const set=['💖','💋','✨','🌹','😍','💋','🌸'];
+  const burst=(bx,by,n,far)=>{for(let i=0;i<n;i++){
+    const s=document.createElement('span'),ang=i/n*Math.PI*2+Math.random()*.4,d=far*(.5+Math.random()*.6);
+    s.className='spark';s.setAttribute('aria-hidden','true');s.textContent=set[i%set.length];
+    s.style.left=bx+'px';s.style.top=by+'px';s.style.fontSize=18+Math.random()*20+'px';document.body.appendChild(s);
+    const a=s.animate([{transform:'scale(0)',opacity:1},{transform:`translate(${Math.cos(ang)*d}px,${Math.sin(ang)*d}px) scale(1.2)`,opacity:1,offset:.6},
+      {transform:`translate(${Math.cos(ang)*d*1.15}px,${Math.sin(ang)*d*1.15+60}px) scale(.6) rotate(90deg)`,opacity:0}],{duration:1500+Math.random()*700,easing:'cubic-bezier(.15,.7,.3,1)',fill:'both'});
+    a.onfinish=()=>s.remove();
+  }};
+  burst(x,y,18,170);
+  setTimeout(()=>{
+    show(3);$('s3').classList.add('glow');busy=false;
+    burst(innerWidth/2,innerHeight/2,30,Math.min(innerWidth,innerHeight)*.55);
+    const f=heart.animate([{opacity:1},{opacity:0}],{duration:900,easing:'ease-out',fill:'forwards'});
+    f.onfinish=()=>heart.remove();
+  },1300);
+}
+
+function pretty(){
+  const d=new Date(state.date+'T'+state.time);
+  return d.toLocaleDateString('sv-SE',{weekday:'long',day:'numeric',month:'long',year:'numeric'})+' kl. '+state.time;
+}
+
+function show(n){
+  state.step=n;
+  for(const i of [1,2,3])$('s'+i).hidden=i!==n;
+  no.hidden=n!==1;
+  clearInterval(rain);clearInterval(ticker);
+  if(n===3){
+    $('when').textContent=pretty();
+    const m="Ja, jag vill gärna gå på dejt med dig! 🌹 "+pretty()+"."+(state.name?" "+state.name:"");
+    $('msg').textContent=m;
+    $('wa').href='https://wa.me/?text='+encodeURIComponent(m);
+    petals(28);rain=setInterval(()=>petals(2),1800);
+    headline=0;nextNews();ticker=setInterval(nextNews,3800);
+  }
+}
+
+const today=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
+$('date').min=today();
+// iPhones show today's date in an empty field, so start with real values: tomorrow at 19:00.
+const next=new Date();next.setDate(next.getDate()+1);
+$('date').value=new Date(next-next.getTimezoneOffset()*6e4).toISOString().slice(0,10);$('time').value='19:00';
+// Fixed per page by make-person.py; visitors can't set it.
+const formal="";
+state.name="";
+if(formal)$('ask').textContent=formal+', vill du gå på dejt med mig?';
+if(state.name){
+  $('good').textContent='Bra svar, '+state.name+'. När får jag ha dig för mig själv?';
+  $('itsdate').textContent="Det är en dejt, "+state.name+'.';
+}
+yes.onclick=()=>{show(2);petals(20)};
+$('date').oninput=e=>{state.date=e.target.value;$('err').textContent=''};
+$('time').oninput=e=>{state.time=e.target.value;$('err').textContent=''};
+$('form').onsubmit=e=>{
+  e.preventDefault();
+  state.date=$('date').value;state.time=$('time').value;
+  if(!state.date||!state.time)return $('err').textContent='Jag behöver både en dag och en tid, vackra du.';
+  if(new Date(state.date+'T'+state.time)<new Date())return $('err').textContent='Den stunden har redan passerat. Välj en som ligger framför oss.';
+  $('err').textContent='';celebrate();send();
+};
+$('back').onclick=()=>show(2);
+$('copy').onclick=async()=>{
+  try{await navigator.clipboard.writeText($('msg').textContent);$('copy').textContent='Kopierat! Klistra in det till mig ♥'}
+  catch{$('copy').textContent='Markera texten nedan och kopiera den'}
+};
+
+// Private word from this visitor's own link (?k=...), used only in the email subject.
+const word=(new URLSearchParams(location.search).get('k')||'').replace(/[^A-Za-z0-9_-]/g,'').slice(0,40);
+let sending=0;
+function fallback(on){$('send').hidden=!on;$('msg').hidden=!on}
+async function send(){
+  const id=++sending,ctl=new AbortController(),timer=setTimeout(()=>ctl.abort(),15000);
+  fallback(false);$('status').className='';$('status').textContent='Skickar…';
+  let ok=false;
+  try{
+    const body=JSON.stringify({date:state.date,time:state.time,name:state.name,k:word});
+    const sum=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(body));
+    const hash=[...new Uint8Array(sum)].map(x=>x.toString(16).padStart(2,'0')).join('');
+    const res=await fetch('/api/send',{method:'POST',signal:ctl.signal,body,
+      headers:{'Content-Type':'application/json','x-amz-content-sha256':hash}});
+    const data=await res.json();
+    ok=res.ok&&data.success===true;
+  }catch{}
+  clearTimeout(timer);
+  if(id!==sending)return;
+  $('status').textContent=ok?'✓ Bekräftat'+(state.name?', '+state.name:'')+'. Jag har fått ditt svar och allt är klart. Du behöver inte göra något mer.':"Nästan klart. Ett tryck här så når det mig:";
+  $('status').className=ok?'done':'';
+  fallback(!ok);
+}
+</script>
+</body>
+</html>

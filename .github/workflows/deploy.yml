@@ -1,0 +1,43 @@
+name: Deploy
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      BUCKET: ${{ vars.BUCKET }}
+      DISTRIBUTION: ${{ vars.DISTRIBUTION }}
+      SITE_URL: ${{ vars.SITE_URL }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Check the page's script
+        run: |
+          sed -n '/<script>/,/<\/script>/p' index.html | sed '1d;$d' > /tmp/page.js
+          node --check /tmp/page.js
+      - uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6.3.3
+        with:
+          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
+          aws-region: eu-north-1
+          allowed-account-ids: "552687213402"
+      - name: Upload to S3 and invalidate CloudFront
+        env:
+          PEOPLE: ${{ secrets.PEOPLE }}
+        run: ./publish.sh
+      - name: Check the live page
+        run: |
+          curl -fsS "$SITE_URL/" -o /tmp/live.html
+          cmp /tmp/live.html index.html

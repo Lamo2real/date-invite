@@ -1,0 +1,204 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: Date invitation page - private S3 bucket behind CloudFront
+
+Parameters:
+  NotifyEmail:
+    Type: String
+    Description: Where answers are emailed. Kept from the previous deploy when not given.
+
+Resources:
+  AnswerTopic:
+    Type: AWS::SNS::Topic
+    Properties:
+      DisplayName: Date invitation
+
+  AnswerEmail:
+    Type: AWS::SNS::Subscription
+    Properties:
+      TopicArn: !Ref AnswerTopic
+      Protocol: email
+      Endpoint: !Ref NotifyEmail
+
+  SendRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: lambda.amazonaws.com
+            Action: sts:AssumeRole
+      ManagedPolicyArns:
+        - !Sub "arn:${AWS::Partition}:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole"
+      Policies:
+        - PolicyName: send-answer
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Effect: Allow
+                Action:
+                  - sns:Publish
+                  - sns:GetTopicAttributes
+                Resource: !Ref AnswerTopic
+
+  SendFunction:
+    Type: AWS::Lambda::Function
+    Properties:
+      Runtime: python3.13
+      Handler: index.handler
+      Timeout: 10
+      Role: !GetAtt SendRole.Arn
+      Environment:
+        Variables:
+          TOPIC: !Ref AnswerTopic
+      Code:
+        ZipFile: |
+          import base64, json, os, re
+          from datetime import datetime
+          import boto3
+          sns = boto3.client("sns")
+
+          def reply(code, ok):
+              return {"statusCode": code, "headers": {"content-type": "application/json"}, "body": json.dumps({"success": ok})}
+
+          def handler(event, context):
+              if event["requestContext"]["http"]["method"] != "POST":
+                  return reply(405, False)
+              try:
+                  raw = event.get("body") or ""
+                  if event.get("isBase64Encoded"):
+                      raw = base64.b64decode(raw)
+                  data = json.loads(raw)
+                  when = datetime.strptime(data["date"] + " " + data["time"][:5], "%Y-%m-%d %H:%M")
+                  word = re.sub(r"[^A-Za-z0-9_-]", "", str(data.get("k") or ""))[:40]
+                  name = " ".join(str(data.get("name") or "").split())[:40]
+              except (ValueError, KeyError, TypeError):
+                  return reply(400, False)
+              topic = os.environ["TOPIC"]
+              # Until the email address is confirmed nothing would arrive, so let the page offer WhatsApp instead.
+              if int(sns.get_topic_attributes(TopicArn=topic)["Attributes"]["SubscriptionsConfirmed"]) < 1:
+                  return reply(503, False)
+              sns.publish(
+                  TopicArn=topic,
+                  Subject="It's a date!" + (f" ({word})" if word else ""),
+                  Message=f"Yes, I'd love to go on a date with you!\n\nName: {name or 'not given'}\nWhen: {when:%A} {when.day} {when:%B %Y} at {when:%H:%M}\nLink: {word or 'none'}",
+              )
+              return reply(200, True)
+
+  SendUrl:
+    Type: AWS::Lambda::Url
+    Properties:
+      TargetFunctionArn: !GetAtt SendFunction.Arn
+      AuthType: AWS_IAM
+
+  SendAccess:
+    Type: AWS::CloudFront::OriginAccessControl
+    Properties:
+      OriginAccessControlConfig:
+        Name: !Sub "${AWS::StackName}-send"
+        OriginAccessControlOriginType: lambda
+        SigningBehavior: always
+        SigningProtocol: sigv4
+
+  AllowSiteUrl:
+    Type: AWS::Lambda::Permission
+    Properties:
+      FunctionName: !Ref SendFunction
+      Action: lambda:InvokeFunctionUrl
+      Principal: cloudfront.amazonaws.com
+      SourceArn: !Sub "arn:${AWS::Partition}:cloudfront::${AWS::AccountId}:distribution/${Site}"
+
+  AllowSiteInvoke:
+    Type: AWS::Lambda::Permission
+    Properties:
+      FunctionName: !Ref SendFunction
+      Action: lambda:InvokeFunction
+      InvokedViaFunctionUrl: true
+      Principal: cloudfront.amazonaws.com
+      SourceArn: !Sub "arn:${AWS::Partition}:cloudfront::${AWS::AccountId}:distribution/${Site}"
+
+  SiteBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault:
+              SSEAlgorithm: AES256
+      OwnershipControls:
+        Rules:
+          - ObjectOwnership: BucketOwnerEnforced
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+
+  OriginAccess:
+    Type: AWS::CloudFront::OriginAccessControl
+    Properties:
+      OriginAccessControlConfig:
+        Name: !Sub "${AWS::StackName}-oac"
+        OriginAccessControlOriginType: s3
+        SigningBehavior: always
+        SigningProtocol: sigv4
+
+  Site:
+    Type: AWS::CloudFront::Distribution
+    Properties:
+      DistributionConfig:
+        Enabled: true
+        Comment: !Ref AWS::StackName
+        DefaultRootObject: index.html
+        HttpVersion: http2and3
+        IPV6Enabled: true
+        PriceClass: PriceClass_100
+        Origins:
+          - Id: site
+            DomainName: !GetAtt SiteBucket.RegionalDomainName
+            OriginAccessControlId: !GetAtt OriginAccess.Id
+            S3OriginConfig:
+              OriginAccessIdentity: ""
+          - Id: send
+            DomainName: !Select [2, !Split ["/", !GetAtt SendUrl.FunctionUrl]]
+            OriginAccessControlId: !GetAtt SendAccess.Id
+            CustomOriginConfig:
+              OriginProtocolPolicy: https-only
+              OriginSSLProtocols: [TLSv1.2]
+        CacheBehaviors:
+          - PathPattern: /api/*
+            TargetOriginId: send
+            ViewerProtocolPolicy: https-only
+            AllowedMethods: [GET, HEAD, OPTIONS, PUT, PATCH, POST, DELETE]
+            CachePolicyId: 4135ea2d-6df8-44a3-9df3-4b5a84be39ad # Managed-CachingDisabled
+            OriginRequestPolicyId: b689b0a8-53d0-40ab-baf2-68738e2966ac # Managed-AllViewerExceptHostHeader
+        DefaultCacheBehavior:
+          TargetOriginId: site
+          ViewerProtocolPolicy: redirect-to-https
+          Compress: true
+          CachePolicyId: 658327ea-f89d-4fab-a63d-7e88639e58f6 # Managed-CachingOptimized
+          ResponseHeadersPolicyId: 67f7725c-6f97-4210-82d7-5512b31e9d03 # Managed-SecurityHeadersPolicy
+
+  SiteBucketPolicy:
+    Type: AWS::S3::BucketPolicy
+    Properties:
+      Bucket: !Ref SiteBucket
+      PolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: cloudfront.amazonaws.com
+            Action: s3:GetObject
+            Resource: !Sub "${SiteBucket.Arn}/*"
+            Condition:
+              StringEquals:
+                AWS:SourceArn: !Sub "arn:${AWS::Partition}:cloudfront::${AWS::AccountId}:distribution/${Site}"
+
+Outputs:
+  BucketName:
+    Value: !Ref SiteBucket
+  DistributionId:
+    Value: !Ref Site
+  Url:
+    Value: !Sub "https://${Site.DomainName}"
