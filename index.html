@@ -202,7 +202,7 @@ button[aria-disabled=true]{opacity:.4}
 <script>
 const $=id=>document.getElementById(id);
 
-// Click sounds, the same as in the home app: "Screen Tap" for a click and "Double Buzz" for one that fails.
+// Click sounds, the same as in the home app but quieter: "Screen Tap" for a click and "Double Buzz" for one that fails.
 // Made live, no files. Only clicks are listened to, and a scroll is never a click.
 const SOUNDS={
   tap:[{wave:'sine',freq:1200,at:0,dur:.035,gain:.5},{wave:'noise',freq:3000,at:0,dur:.012,gain:.3}],
@@ -223,7 +223,7 @@ function sound(name){
     // A click that fails straight away is only a buzz: the buzz takes the tap's place.
     if(latest&&(now-latestAt<100||ac.state!=='running'))latest.disconnect();
     const master=latest=ac.createGain();latestAt=now;
-    master.gain.value=.49;master.connect(ac.destination);
+    master.gain.value=.25;master.connect(ac.destination);
     for(const l of SOUNDS[name]){
       const start=ac.currentTime+.02+l.at,end=start+l.dur,env=ac.createGain();let src;
       env.gain.setValueAtTime(.0001,start);
