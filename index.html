@@ -6,6 +6,9 @@
 <title>En fråga till dig</title>
 <meta name="robots" content="noindex,nofollow">
 <style>
+/* Great Vibes and Cormorant Garamond, both under the SIL Open Font License. */
+@font-face{font-family:Vibes;src:url(/fonts/great-vibes.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Cormorant;font-style:italic;font-weight:500;src:url(/fonts/cormorant-italic.woff2) format("woff2");font-display:swap}
 :root{color-scheme:dark;--bg:#1c040d;--card:#360b1cee;--ink:#fff1f0;--soft:#ecc0c8;--rose:#cf2350;--blush:#ffb3c4;--line:#7a2a43}
 *{box-sizing:border-box}
 body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;background:radial-gradient(circle at 50% 12%,#7d1c38,#430c20 45%,var(--bg) 90%) fixed;color:var(--ink);font:17px/1.5 Georgia,serif;text-align:center;overflow-x:hidden}
@@ -123,12 +126,13 @@ button:disabled{opacity:.4;cursor:default}
     .shades{animation:drop .9s cubic-bezier(.3,1.5,.5,1) 1.1s backwards}
     .bow{animation:drop .9s cubic-bezier(.3,1.5,.5,1) 1.9s backwards}
     @keyframes drop{from{transform:translateY(-320px) rotate(50deg);opacity:0}30%{opacity:1}}
-    #status.done{color:#d9ffe6;background:#0f5132;border:1px solid #4ade80;border-radius:16px;padding:12px 14px;font-weight:700;animation:pop .5s cubic-bezier(.3,1.6,.5,1)}
-    #news{min-height:76px;display:flex;align-items:center;justify-content:center;border:1px dashed #ffb3c466;border-radius:16px;padding:10px 14px;color:var(--ink);font-style:italic}
-    #news.pop{animation:pop .5s cubic-bezier(.3,1.6,.5,1)}
+    #status.done{display:inline-block;color:#c9f7d8;border:1px solid #4ade8099;background:#0f513266;border-radius:99px;padding:6px 22px;animation:pop .5s cubic-bezier(.3,1.6,.5,1)}
     @keyframes pop{from{transform:scale(.6) rotate(-4deg);opacity:0}}
     #when::first-letter{text-transform:uppercase}
-    #when{font-size:21px;color:var(--ink);font-weight:700}
+    #s6{font:italic 500 21px/1.4 Cormorant,Georgia,serif}
+    #itsdate{font:400 clamp(44px,13vw,60px)/1.1 Vibes,cursive;margin:18px 0 10px;color:#ffe9d2}
+    #when{font-size:25px;color:var(--ink);margin-bottom:20px}
+    #s6 .btn,#s6 button{font-family:Cormorant,Georgia,serif;font-style:italic}
     .send{display:flex;flex-direction:column;gap:10px;align-items:center}
     </style>
     <svg viewBox="0 0 200 200" role="img" aria-label="En glad valp med en ros">
@@ -154,9 +158,7 @@ button:disabled{opacity:.4;cursor:default}
     </svg>
     <h1 id="itsdate">Det är en dejt.</h1>
     <p id="when"></p>
-    <p id="menu"></p>
     <p id="status" role="status"></p>
-    <p id="news"></p>
     <div class="send" id="send" hidden>
       <a class="btn" id="wa" target="_blank" rel="noopener">Skicka på WhatsApp</a>
       <button class="ghost" id="copy">Kopiera mitt svar</button>
@@ -180,13 +182,8 @@ button:disabled{opacity:.4;cursor:default}
 <script>
 const $=id=>document.getElementById(id);
 const no=$('no'),yes=$('yes');
-const news=["Senaste nytt: man sedd dansande ensam i sitt kök.","Han har strukit en skjorta. Han äger inget strykjärn.","Valpen tog på sig fluga. Ingen bad honom.","Just nu övar han sitt leende i brödrosten.","Stadens rosor känner sig plötsligt underklädda.","Han bad valpen spela cool. Det gick sådär."];
-function nextNews(){
-  const n=$('news');n.textContent=news[headline++%news.length];
-  n.classList.remove('pop');n.offsetWidth;n.classList.add('pop');
-}
 const lines=["Försiktigt. Jag gillar utmaningar.","Så nära. Ditt leende avslöjade dig.","Svårflörtad? Det klär dig.","Till och med knappen vill att vi äter middag.","Jag har tålamod. Du är värd det.","Ett ja skulle klä dig så bra."];
-let tries=0,ticker,headline=0,state={step:1,name:'',date:'',time:'',food:[],sweet:'',music:''},rain;
+let tries=0,state={step:1,name:'',date:'',time:'',food:[],sweet:'',music:''},rain;
 
 function jump(e){
   e.preventDefault();
@@ -273,15 +270,13 @@ function show(n){
   document.querySelector('main').classList.toggle('wide',n===3);
   document.body.classList.toggle('candle',n>2);
   scrollTo(0,0);
-  clearInterval(rain);clearInterval(ticker);
+  clearInterval(rain);
   if(n===6){
-    $('when').textContent=pretty();
-    $('menu').textContent=menu();
+    $('when').textContent=pretty().replace(/ \d{4} /,' ');
     const m="Ja, jag vill gärna gå på dejt med dig! 🌹 "+pretty()+". "+menu()+(state.name?" "+state.name:"");
     $('msg').textContent=m;
     $('wa').href='https://wa.me/?text='+encodeURIComponent(m);
     petals(28);rain=setInterval(()=>petals(2),1800);
-    headline=0;nextNews();ticker=setInterval(nextNews,3800);
   }
 }
 
@@ -299,7 +294,10 @@ if(state.name){
   $('eat').textContent=state.name+', vad vill du dela med mig över levande ljus?';
   $('itsdate').textContent="Det är en dejt, "+state.name+'.';
 }
-yes.onclick=()=>{show(2);petals(20);buildFoods()};
+yes.onclick=()=>{
+  show(2);petals(20);buildFoods();
+  for(const f of ['50px Vibes','italic 500 21px Cormorant'])document.fonts.load(f).catch(()=>{});
+};
 $('date').oninput=e=>{state.date=e.target.value;$('err').textContent=''};
 $('time').oninput=e=>{state.time=e.target.value;$('err').textContent=''};
 $('form').onsubmit=e=>{
@@ -384,7 +382,7 @@ async function send(){
   }catch{}
   clearTimeout(timer);
   if(id!==sending)return;
-  $('status').textContent=ok?'✓ Bekräftat'+(state.name?', '+state.name:'')+'. Jag har fått ditt svar och allt är klart. Du behöver inte göra något mer.':"Nästan klart. Ett tryck här så når det mig:";
+  $('status').textContent=ok?'✓ Bekräftat. Vi ses snart.':"Nästan klart. Ett tryck här så når det mig:";
   $('status').className=ok?'done':'';
   fallback(!ok);
 }
