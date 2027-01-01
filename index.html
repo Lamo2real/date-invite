@@ -145,6 +145,7 @@ button:disabled{opacity:.4;cursor:default}
     #s6{font:italic 500 21px/1.4 Cormorant,Georgia,serif}
     #itsdate{font:400 clamp(44px,13vw,60px)/1.1 Vibes,cursive;margin:18px 0 10px;color:#ffe9d2}
     #when{font-size:25px;color:var(--ink);margin-bottom:20px}
+    #calrow{margin:0 0 4px}#cal{color:#f0d3a0;border:1px solid #f0d3a0aa;padding:10px 26px;font-size:20px}
     #s6 .btn,#s6 button{font-family:Cormorant,Georgia,serif;font-style:italic}
     .send{display:flex;flex-direction:column;gap:10px;align-items:center}
     </style>
@@ -177,6 +178,7 @@ button:disabled{opacity:.4;cursor:default}
       <button class="ghost" id="copy">Kopiera mitt svar</button>
     </div>
     <p id="msg" hidden style="margin:14px 0 0;font-size:15px;user-select:all"></p>
+    <p id="calrow" hidden><a class="btn ghost" id="cal">Spara i kalendern</a></p>
     <button class="ghost" id="back" style="margin-top:12px;border:0;text-decoration:underline;font-size:15px">Ändra mitt svar</button>
   </section>
 </main>
@@ -290,6 +292,7 @@ function show(n){
     const m="Ja, jag vill gärna gå på dejt med dig! "+pretty()+". "+menu()+(state.name?" "+state.name:"");
     $('msg').textContent=m;
     $('wa').href='https://wa.me/?text='+encodeURIComponent(m);
+    setCalendar();
     petals(28);rain=setInterval(()=>petals(2),1800);
   }
 }
@@ -367,6 +370,19 @@ $('musicform').onsubmit=e=>{
   e.preventDefault();if(busy)return;
   state.music=$('music').value.trim();$('music').blur();celebrate();send();
 };
+// A calendar file made on the phone. iPhones open it as an "add event" sheet, other devices download it.
+let calUrl;
+function setCalendar(){
+  const at=new Date(state.date+'T'+state.time),utc=d=>d.toISOString().replace(/[-:]|\.\d{3}/g,''),local=d=>utc(new Date(d-d.getTimezoneOffset()*6e4)).slice(0,-1);
+  const ics=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Dejt//SV','METHOD:PUBLISH','BEGIN:VEVENT',
+    'UID:dejt-'+utc(at)+'@dejt','DTSTAMP:'+utc(new Date()),'DTSTART:'+local(at),'DTEND:'+local(new Date(+at+3*36e5)),
+    'SUMMARY:Vår dejt','BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:Vår dejt','TRIGGER:-PT2H','END:VALARM','END:VEVENT','END:VCALENDAR',''].join('\r\n');
+  const a=$('cal'),iphone=/iP(hone|ad|od)/.test(navigator.userAgent)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1;
+  if(calUrl)URL.revokeObjectURL(calUrl);
+  a.href=calUrl=URL.createObjectURL(new Blob([ics],{type:'text/calendar'}));
+  // With a download name an iPhone saves the file instead of opening the sheet.
+  if(!iphone)a.download='dejt.ics';
+}
 function menu(){
   const [a,b,c]=state.food;
   return `${cap(a)} först på önskelistan, sedan ${b} och ${c}. Till efterrätt: ${state.sweet==='båda'?'både vanilj och choklad':state.sweet}.${state.music?' Musik: '+state.music+'.':''}`;
@@ -383,7 +399,7 @@ let sending=0;
 function fallback(on){$('send').hidden=!on;$('msg').hidden=!on}
 async function send(){
   const id=++sending,ctl=new AbortController(),timer=setTimeout(()=>ctl.abort(),15000);
-  fallback(false);$('status').className='';$('status').textContent='Skickar…';
+  fallback(false);$('calrow').hidden=true;$('status').className='';$('status').textContent='Skickar…';
   let ok=false;
   try{
     const body=JSON.stringify({date:state.date,time:state.time,name:state.name,k:word,food:state.food,sweet:state.sweet,music:state.music});
@@ -399,7 +415,7 @@ async function send(){
   $('status').textContent=ok?'Bekräftat. Vi ses snart.':"Nästan klart. Ett tryck här så når det mig:";
   if(ok)$('status').insertAdjacentHTML('afterbegin','<svg class="tick" aria-hidden="true"><use href="#i-check"/></svg>');
   $('status').className=ok?'done':'';
-  fallback(!ok);
+  fallback(!ok);$('calrow').hidden=!ok;
 }
 </script>
 </body>
