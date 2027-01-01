@@ -157,7 +157,6 @@ button[aria-disabled=true]{opacity:.4}
     #when{font-size:25px;color:var(--ink);margin-bottom:20px}
     #calrow{margin:0 0 4px}#cal{color:#f0d3a0;border:1px solid #f0d3a0aa;padding:10px 26px;font-size:20px}
     #s6 .btn,#s6 button{font-family:Cormorant,Georgia,serif;font-style:italic}
-    .send{display:flex;flex-direction:column;gap:10px;align-items:center}
     </style>
     <svg viewBox="0 0 200 200" role="img" aria-label="En glad valp med en ros">
       <g class="dog">
@@ -183,11 +182,7 @@ button[aria-disabled=true]{opacity:.4}
     <h1 id="itsdate">Det är en dejt.</h1>
     <p id="when"></p>
     <p id="status" role="status"></p>
-    <div class="send" id="send" hidden>
-      <a class="btn" id="wa" target="_blank" rel="noopener">Skicka på WhatsApp</a>
-      <button class="ghost" id="copy">Kopiera mitt svar</button>
-    </div>
-    <p id="msg" hidden style="margin:14px 0 0;font-size:15px;user-select:all"></p>
+    <p id="retryrow" hidden><button id="retry">Försök igen</button></p>
     <p id="calrow" hidden><a class="btn ghost" id="cal">Spara i kalendern</a></p>
     <button class="ghost" id="back" style="margin-top:12px;border:0;text-decoration:underline;font-size:15px">Ändra mitt svar</button>
   </section>
@@ -345,9 +340,6 @@ function show(n){
   clearInterval(rain);
   if(n===6){
     $('when').textContent=pretty().replace(/ \d{4} /,' ');
-    const m="Ja, jag vill gärna gå på dejt med dig! "+pretty()+". "+menu()+(state.name?" "+state.name:"");
-    $('msg').textContent=m;
-    $('wa').href='https://wa.me/?text='+encodeURIComponent(m);
     setCalendar();
     petals(28);rain=setInterval(()=>petals(2),1800);
   }
@@ -445,40 +437,39 @@ function setCalendar(){
   // With a download name an iPhone saves the file instead of opening the sheet.
   if(!iphone)a.download='dejt.ics';
 }
-function menu(){
-  const [a,b,c]=state.food;
-  return `${cap(a)} först på önskelistan, sedan ${b} och ${c}. Till efterrätt: ${state.sweet==='båda'?'både vanilj och choklad':state.sweet}.${state.music?' Musik: '+state.music+'.':''}`;
-}
 $('back').onclick=()=>show(2);
-$('copy').onclick=async()=>{
-  try{await navigator.clipboard.writeText($('msg').textContent);$('copy').textContent='Kopierat! Klistra in det till mig'}
-  catch{$('copy').textContent='Markera texten nedan och kopiera den'}
-};
+$('retry').onclick=()=>send();
 
 // Private word from this visitor's own link (?k=...), used only in the email subject.
 const word=(new URLSearchParams(location.search).get('k')||'').replace(/[^A-Za-z0-9_-]/g,'').slice(0,40);
 let sending=0;
-function fallback(on){$('send').hidden=!on;$('msg').hidden=!on}
-async function send(){
-  const id=++sending,ctl=new AbortController(),timer=setTimeout(()=>ctl.abort(),15000);
-  fallback(false);$('calrow').hidden=true;$('status').className='';$('status').textContent='Skickar…';
-  let ok=false;
+async function post(body,hash){
+  const ctl=new AbortController(),timer=setTimeout(()=>ctl.abort(),15000);
   try{
-    const body=JSON.stringify({date:state.date,time:state.time,name:state.name,k:word,food:state.food,sweet:state.sweet,music:state.music});
-    const sum=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(body));
-    const hash=[...new Uint8Array(sum)].map(x=>x.toString(16).padStart(2,'0')).join('');
     const res=await fetch('/api/send',{method:'POST',signal:ctl.signal,body,
       headers:{'Content-Type':'application/json','x-amz-content-sha256':hash}});
-    const data=await res.json();
-    ok=res.ok&&data.success===true;
-  }catch{}
-  clearTimeout(timer);
+    return res.ok&&(await res.json()).success===true;
+  }catch{return false}finally{clearTimeout(timer)}
+}
+async function send(){
+  const id=++sending;
+  $('retryrow').hidden=$('calrow').hidden=true;$('status').className='';$('status').textContent='Skickar…';
+  const body=JSON.stringify({date:state.date,time:state.time,name:state.name,k:word,food:state.food,sweet:state.sweet,music:state.music});
+  const sum=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(body));
+  const hash=[...new Uint8Array(sum)].map(x=>x.toString(16).padStart(2,'0')).join('');
+  // A weak connection gets two more tries before she is asked to do anything.
+  let ok=false;
+  for(const wait of [0,1500,4000]){
+    if(wait)await new Promise(r=>setTimeout(r,wait));
+    if(id!==sending)return;
+    if(ok=await post(body,hash))break;
+  }
   if(id!==sending)return;
-  $('status').textContent=ok?'Bekräftat. Vi ses snart.':"Nästan klart. Ett tryck här så når det mig:";
+  $('status').textContent=ok?'Bekräftat. Vi ses snart.':'Det gick inte att skicka. Kolla din uppkoppling.';
   if(ok)$('status').insertAdjacentHTML('afterbegin','<svg class="tick" aria-hidden="true"><use href="#i-check"/></svg>');
+  else sound('error');
   $('status').className=ok?'done':'';
-  if(!ok)sound('error');
-  fallback(!ok);$('calrow').hidden=!ok;
+  $('retryrow').hidden=ok;$('calrow').hidden=!ok;
 }
 </script>
 </body>
