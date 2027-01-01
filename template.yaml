@@ -5,6 +5,15 @@ Parameters:
   NotifyEmail:
     Type: String
     Description: Where answers are emailed. Kept from the previous deploy when not given.
+  NotifyPhone:
+    Type: String
+    Default: ""
+    NoEcho: true
+    AllowedPattern: '^(\+[1-9][0-9]{6,14})?$'
+    Description: Mobile number that gets a text for each answer, such as +46701234567. Empty means no texts.
+
+Conditions:
+  HasPhone: !Not [!Equals [!Ref NotifyPhone, ""]]
 
 Resources:
   AnswerTopic:
@@ -18,6 +27,14 @@ Resources:
       TopicArn: !Ref AnswerTopic
       Protocol: email
       Endpoint: !Ref NotifyEmail
+
+  AnswerText:
+    Type: AWS::SNS::Subscription
+    Condition: HasPhone
+    Properties:
+      TopicArn: !Ref AnswerTopic
+      Protocol: sms
+      Endpoint: !Ref NotifyPhone
 
   SendRole:
     Type: AWS::IAM::Role
@@ -58,6 +75,10 @@ Resources:
           from datetime import datetime
           import boto3
           sns = boto3.client("sns")
+          FOOD = set("italienskt grekiskt turkiskt japanskt kinesiskt svenskt amerikanskt argentinskt spanskt franskt mexikanskt indiskt thailändskt libanesiskt koreanskt vietnamesiskt".split())
+          SWEET = {"vanilj", "choklad", "båda"}
+          DAYS = "mån tis ons tors fre lör sön".split()
+          MONTHS = "jan feb mars apr maj juni juli aug sep okt nov dec".split()
 
           def reply(code, ok):
               return {"statusCode": code, "headers": {"content-type": "application/json"}, "body": json.dumps({"success": ok})}
@@ -73,16 +94,29 @@ Resources:
                   when = datetime.strptime(data["date"] + " " + data["time"][:5], "%Y-%m-%d %H:%M")
                   word = re.sub(r"[^A-Za-z0-9_-]", "", str(data.get("k") or ""))[:40]
                   name = " ".join(str(data.get("name") or "").split())[:40]
+                  # Only known answers are passed on. Pages opened before the food step was added send none.
+                  food = list(data.get("food") or [])
+                  sweet = str(data.get("sweet") or "")
+                  music = " ".join("".join(c if c.isprintable() else " " for c in str(data.get("music") or "")).split())[:80]
+                  if food and (len(food) != 3 or len(set(food)) != 3 or not set(food) <= FOOD) or sweet and sweet not in SWEET:
+                      return reply(400, False)
               except (ValueError, KeyError, TypeError):
                   return reply(400, False)
               topic = os.environ["TOPIC"]
               # Until the email address is confirmed nothing would arrive, so let the page offer WhatsApp instead.
               if int(sns.get_topic_attributes(TopicArn=topic)["Attributes"]["SubscriptionsConfirmed"]) < 1:
                   return reply(503, False)
+              day = f"{DAYS[when.weekday()]} {when.day} {MONTHS[when.month - 1]} kl. {when:%H:%M}"
+              ranked = [f"{i}. {f.capitalize()}" for i, f in enumerate(food, 1)]
+              who = name or word or "Någon"
+              text = "\n".join([f"{who} sa ja!", day] + ([", ".join(ranked)] if ranked else []) + ([f"Dessert: {sweet}"] if sweet else []) + ([f"Musik: {music}"] if music else []))
+              mail = "\n".join([f"{who} vill gå på dejt med dig!", "", f"När: {day}"] + (["", "Mat, favoriten först:"] + ranked if ranked else []) + (["", f"Vanilj eller choklad: {sweet}"] if sweet else []) + ([f"Favoritmusik: {music}"] if music else []) + ["", f"Länk: {word or 'ingen'}"])
               sns.publish(
                   TopicArn=topic,
                   Subject="It's a date!" + (f" ({word})" if word else ""),
-                  Message=f"Yes, I'd love to go on a date with you!\n\nName: {name or 'not given'}\nWhen: {when:%A} {when.day} {when:%B %Y} at {when:%H:%M}\nLink: {word or 'none'}",
+                  MessageStructure="json",
+                  Message=json.dumps({"default": mail, "email": mail, "sms": text}),
+                  MessageAttributes={"AWS.SNS.SMS.SenderID": {"DataType": "String", "StringValue": "Dejt"}, "AWS.SNS.SMS.SMSType": {"DataType": "String", "StringValue": "Transactional"}},
               )
               return reply(200, True)
 

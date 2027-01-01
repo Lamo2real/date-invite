@@ -13,6 +13,8 @@ person() {
   rm -f "$page"
 }
 
+# Photos first, so no page is ever live without them.
+aws s3 cp --only-show-errors --recursive img "s3://$BUCKET/img" --exclude "*" --include "*.webp" --content-type image/webp --cache-control "public, max-age=86400"
 put index.html index.html
 # One person per line: word|opening name|first name (PEOPLE in GitHub Actions, people.txt on the Mac).
 PEOPLE=${PEOPLE:-$(cat people.txt)}

@@ -31,9 +31,39 @@ button:focus-visible,.btn:focus-visible,input:focus-visible{outline:3px solid va
 #no.run{position:fixed;z-index:5;margin:0;transition:left .18s,top .18s}
 label{display:block;text-align:left;margin:14px 0 4px;font-size:15px}
 input{width:100%;font:17px Georgia,serif;padding:12px;border-radius:14px;border:2px solid var(--line);background:#240611;color:var(--ink);min-height:50px}
+main.wide{width:min(820px,100%)}
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:0;transition:opacity 1.2s;background:radial-gradient(circle at 50% 100%,#ffa64d66,#ff6b3526 38%,transparent 68%)}
+body.candle::before{opacity:1;animation:flicker 4s ease-in-out infinite}
+@keyframes flicker{0%,100%{opacity:1}22%{opacity:.78}37%{opacity:.95}58%{opacity:.7}76%{opacity:.92}}
+#steps{display:flex;gap:10px;justify-content:center;margin-bottom:14px}
+#steps i{font-style:normal;color:#ffb3c455;transition:color .4s,transform .4s}#steps i::before{content:"♥"}
+#steps i.on{color:#ff5c8a;transform:scale(1.25)}
+#foods{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(140px,45%),1fr));gap:10px}
+.card{position:relative;overflow:hidden;padding:0;border:1px solid var(--line);border-radius:18px;background:#240611;color:#fff;transition:transform .25s,opacity .25s,box-shadow .25s,border-color .25s}
+.card img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .6s}
+.food{aspect-ratio:1/1}
+.food::after,.sweet::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 45%,#1c040de6)}
+.food b{position:absolute;z-index:1;left:12px;right:8px;bottom:9px;text-align:left;font-size:16px;font-style:italic;text-shadow:0 1px 6px #000}
+.card .flag{position:absolute;z-index:1;top:10px;right:10px;width:30px;height:21px;border-radius:4px;border:1px solid #f3d9a4;box-shadow:0 2px 8px #0009}
+.food em{position:absolute;z-index:2;top:8px;left:8px;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font:700 18px Georgia,serif;color:#3b0a18;background:linear-gradient(135deg,#fff1cf,#e2b660);box-shadow:0 2px 10px #0009;transform:scale(0);transition:transform .3s cubic-bezier(.3,1.7,.5,1)}
+.card[aria-pressed=true]{border-color:#f0c878;box-shadow:0 0 0 2px #f0c878,0 0 26px #ff5c8a77}
+.card[aria-pressed=true] em{transform:none}.card[aria-pressed=true] img:not(.flag){transform:scale(1.06)}
+#foods.full .card[aria-pressed=false]{opacity:.45}
+#bar{position:sticky;bottom:8px;z-index:4;margin-top:16px;padding:12px 14px;border:1px solid var(--line);border-radius:20px;background:#2b0715f5;box-shadow:0 -6px 30px #000a}
+#ranks{list-style:none;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0;padding:0;font-size:14px;color:var(--soft)}
+#ranks li{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#ranks li.on{color:#ffe3ae}
+#hint{min-height:0;margin:6px 0 0;font-size:14px;color:var(--blush)}#hint:empty{display:none}
+.nav{display:flex;gap:10px;justify-content:center;align-items:center;margin-top:12px}
+.link{background:none;border-color:transparent;color:var(--blush);padding:13px 14px;text-decoration:underline;font-size:15px}
+button:disabled{opacity:.4;cursor:default}
+#sweets{display:grid;gap:12px;margin:18px 0}
+.sweet{height:128px;display:flex}.sweet.both img{width:50%}
+.sweet::after{background:linear-gradient(90deg,#1c040dd9,#1c040d73 55%,transparent)}
+.sweet span{position:absolute;z-index:1;left:18px;right:18px;bottom:14px;text-align:left;font-weight:400;font-size:15px;text-shadow:0 1px 6px #000}.sweet b{display:block;font-size:22px;font-style:italic}
 #err{color:var(--blush);min-height:24px;margin:10px 0 0}
 </style>
 <main>
+  <div id="steps" aria-hidden="true" hidden><i></i><i></i><i></i><i></i></div>
   <section id="s1">
     <div class="big" aria-hidden="true">🌹</div>
     <h1 id="ask">Vill du gå på dejt med mig?</h1>
@@ -48,11 +78,42 @@ input{width:100%;font:17px Georgia,serif;padding:12px;border-radius:14px;border:
       <label for="date">Datum</label><input type="date" id="date" required>
       <label for="time">Tid</label><input type="time" id="time" required>
       <p id="err" role="alert"></p>
-      <button type="submit" id="confirm">Skicka</button>
+      <button type="submit">Fortsätt</button>
     </form>
   </section>
 
   <section id="s3" hidden>
+    <h1 id="eat">Vad vill du dela med mig över levande ljus?</h1>
+    <p>Välj tre. Börja med den du längtar mest efter.</p>
+    <div id="foods"></div>
+    <div id="bar">
+      <ol id="ranks" aria-live="polite"><li></li><li></li><li></li></ol>
+      <p id="hint" role="status"></p>
+      <div class="nav"><button class="link" data-to="2">Tillbaka</button><button id="next" disabled>Fortsätt</button></div>
+    </div>
+  </section>
+
+  <section id="s4" hidden>
+    <h1 id="dessert">Och när ljusen brunnit ner, vad smakar natten?</h1>
+    <div id="sweets">
+      <button class="card sweet" data-v="vanilj" aria-pressed="false"><img src="/img/vanilj.webp" alt=""><span><b>Vanilj</b>Mjuk, varm och svår att släppa.</span></button>
+      <button class="card sweet" data-v="choklad" aria-pressed="false"><img src="/img/choklad.webp" alt=""><span><b>Choklad</b>Mörk, djup och lite farlig.</span></button>
+      <button class="card sweet both" data-v="båda" aria-pressed="false"><img src="/img/vanilj.webp" alt=""><img src="/img/choklad.webp" alt=""><span><b>Båda</b>Varför välja, när vi har hela kvällen?</span></button>
+    </div>
+    <div class="nav"><button class="link" data-to="3">Tillbaka</button><button id="next2" disabled>Fortsätt</button></div>
+  </section>
+
+  <section id="s5" hidden>
+    <div class="big" aria-hidden="true">🎶</div>
+    <h1 id="tune">Vilken låt ska spela när våra blickar möts?</h1>
+    <form id="musicform">
+      <label for="music">Din favoritartist, favoritlåt eller den du spelar om och om igen</label>
+      <input id="music" maxlength="80" autocomplete="off" enterkeyhint="send">
+      <div class="nav"><button type="button" class="link" data-to="4">Tillbaka</button><button type="submit" id="confirm">Skicka</button></div>
+    </form>
+  </section>
+
+  <section id="s6" hidden>
     <style>
     svg{width:210px;max-width:70%;overflow:visible}
     .tail{transform-origin:150px 150px;animation:wag .35s ease-in-out infinite alternate}
@@ -93,6 +154,7 @@ input{width:100%;font:17px Georgia,serif;padding:12px;border-radius:14px;border:
     </svg>
     <h1 id="itsdate">Det är en dejt.</h1>
     <p id="when"></p>
+    <p id="menu"></p>
     <p id="status" role="status"></p>
     <p id="news"></p>
     <div class="send" id="send" hidden>
@@ -100,7 +162,7 @@ input{width:100%;font:17px Georgia,serif;padding:12px;border-radius:14px;border:
       <button class="ghost" id="copy">Kopiera mitt svar</button>
     </div>
     <p id="msg" hidden style="margin:14px 0 0;font-size:15px;user-select:all"></p>
-    <button class="ghost" id="back" style="margin-top:12px;border:0;text-decoration:underline;font-size:15px">Ändra tiden</button>
+    <button class="ghost" id="back" style="margin-top:12px;border:0;text-decoration:underline;font-size:15px">Ändra mitt svar</button>
   </section>
 </main>
 
@@ -108,7 +170,7 @@ input{width:100%;font:17px Georgia,serif;padding:12px;border-radius:14px;border:
 .bloom,.spark{position:fixed;pointer-events:none;line-height:1}
 .bloom{z-index:20;width:80px;height:80px;margin:-40px 0 0 -40px}
 .spark{z-index:21;margin:-.5em 0 0 -.5em}
-#s3.glow svg{animation:glow 1.6s ease-in-out infinite alternate}
+#s6.glow svg{animation:glow 1.6s ease-in-out infinite alternate}
 @keyframes glow{from{filter:drop-shadow(0 0 4px #ff8fb055)}to{filter:drop-shadow(0 0 22px #ff5c8acc)}}
 .petal{position:fixed;top:-40px;pointer-events:none;animation:fall linear forwards;z-index:10}
 @keyframes fall{to{transform:translate(var(--x),110vh) rotate(420deg)}}
@@ -124,7 +186,7 @@ function nextNews(){
   n.classList.remove('pop');n.offsetWidth;n.classList.add('pop');
 }
 const lines=["Försiktigt. Jag gillar utmaningar.","Så nära. Ditt leende avslöjade dig.","Svårflörtad? Det klär dig.","Till och med knappen vill att vi äter middag.","Jag har tålamod. Du är värd det.","Ett ja skulle klä dig så bra."];
-let tries=0,ticker,headline=0,state={step:1,name:'',date:'',time:''},rain;
+let tries=0,ticker,headline=0,state={step:1,name:'',date:'',time:'',food:[],sweet:'',music:''},rain;
 
 function jump(e){
   e.preventDefault();
@@ -190,7 +252,7 @@ function celebrate(){
   }};
   burst(x,y,18,170);
   setTimeout(()=>{
-    show(3);$('s3').classList.add('glow');busy=false;
+    show(6);$('s6').classList.add('glow');busy=false;
     burst(innerWidth/2,innerHeight/2,30,Math.min(innerWidth,innerHeight)*.55);
     const f=heart.animate([{opacity:1},{opacity:0}],{duration:900,easing:'ease-out',fill:'forwards'});
     f.onfinish=()=>heart.remove();
@@ -204,12 +266,18 @@ function pretty(){
 
 function show(n){
   state.step=n;
-  for(const i of [1,2,3])$('s'+i).hidden=i!==n;
+  for(const i of [1,2,3,4,5,6])$('s'+i).hidden=i!==n;
   no.hidden=n!==1;
+  const middle=n>1&&n<6;
+  $('steps').hidden=!middle;[...$('steps').children].forEach((x,i)=>x.classList.toggle('on',i<n-1));
+  document.querySelector('main').classList.toggle('wide',n===3);
+  document.body.classList.toggle('candle',n>2);
+  scrollTo(0,0);
   clearInterval(rain);clearInterval(ticker);
-  if(n===3){
+  if(n===6){
     $('when').textContent=pretty();
-    const m="Ja, jag vill gärna gå på dejt med dig! 🌹 "+pretty()+"."+(state.name?" "+state.name:"");
+    $('menu').textContent=menu();
+    const m="Ja, jag vill gärna gå på dejt med dig! 🌹 "+pretty()+". "+menu()+(state.name?" "+state.name:"");
     $('msg').textContent=m;
     $('wa').href='https://wa.me/?text='+encodeURIComponent(m);
     petals(28);rain=setInterval(()=>petals(2),1800);
@@ -228,9 +296,10 @@ state.name="";
 if(formal)$('ask').textContent=formal+', vill du gå på dejt med mig?';
 if(state.name){
   $('good').textContent='Bra svar, '+state.name+'. När får jag ha dig för mig själv?';
+  $('eat').textContent=state.name+', vad vill du dela med mig över levande ljus?';
   $('itsdate').textContent="Det är en dejt, "+state.name+'.';
 }
-yes.onclick=()=>{show(2);petals(20)};
+yes.onclick=()=>{show(2);petals(20);buildFoods()};
 $('date').oninput=e=>{state.date=e.target.value;$('err').textContent=''};
 $('time').oninput=e=>{state.time=e.target.value;$('err').textContent=''};
 $('form').onsubmit=e=>{
@@ -238,8 +307,58 @@ $('form').onsubmit=e=>{
   state.date=$('date').value;state.time=$('time').value;
   if(!state.date||!state.time)return $('err').textContent='Jag behöver både en dag och en tid, vackra du.';
   if(new Date(state.date+'T'+state.time)<new Date())return $('err').textContent='Den stunden har redan passerat. Välj en som ligger framför oss.';
-  $('err').textContent='';celebrate();send();
+  $('err').textContent='';show(3);petals(8);
 };
+
+// The same words are checked by the mail function in template.yaml.
+const foods=['italienskt','grekiskt','japanskt','turkiskt','spanskt','franskt','kinesiskt','svenskt','argentinskt','amerikanskt','mexikanskt','libanesiskt','thailändskt','indiskt','koreanskt','vietnamesiskt'];
+const file=f=>f.replace('ä','a');
+const cap=s=>s[0].toUpperCase()+s.slice(1);
+function buildFoods(){
+  if($('foods').children.length)return;
+  for(const f of foods){
+    const b=document.createElement('button');
+    b.className='card food';b.dataset.f=f;
+    b.innerHTML=`<img src="/img/${file(f)}.webp" alt=""><img class="flag" src="/img/flagga-${file(f)}.webp" alt=""><em aria-hidden="true"></em><b>${cap(f)}</b>`;
+    b.onclick=()=>pick(f);
+    $('foods').appendChild(b);
+  }
+  drawFoods();
+}
+function pick(f){
+  const i=state.food.indexOf(f);
+  $('hint').textContent='';
+  if(i>=0)state.food.splice(i,1);
+  else if(state.food.length<3)state.food.push(f);
+  else $('hint').textContent='Tre är redan valda. Tryck på en av dem för att byta.';
+  drawFoods();
+}
+function drawFoods(){
+  for(const b of $('foods').children){
+    const i=state.food.indexOf(b.dataset.f);
+    b.setAttribute('aria-pressed',i>=0);b.setAttribute('aria-label',cap(b.dataset.f)+(i>=0?', val '+(i+1):''));
+    if(i>=0)b.querySelector('em').textContent=i+1;
+  }
+  [...$('ranks').children].forEach((li,i)=>{const f=state.food[i];li.textContent=(i+1)+'. '+(f?cap(f):'…');li.classList.toggle('on',!!f)});
+  $('foods').classList.toggle('full',state.food.length===3);
+  $('next').disabled=state.food.length!==3;
+}
+$('next').onclick=()=>{show(4);petals(8)};
+const sweets=[...document.querySelectorAll('.sweet')];
+for(const b of sweets)b.onclick=()=>{
+  state.sweet=b.dataset.v;$('next2').disabled=false;
+  for(const x of sweets)x.setAttribute('aria-pressed',x===b);
+};
+for(const b of document.querySelectorAll('[data-to]'))b.onclick=()=>show(+b.dataset.to);
+$('next2').onclick=()=>{show(5);petals(8)};
+$('musicform').onsubmit=e=>{
+  e.preventDefault();if(busy)return;
+  state.music=$('music').value.trim();$('music').blur();celebrate();send();
+};
+function menu(){
+  const [a,b,c]=state.food;
+  return `${cap(a)} först på önskelistan, sedan ${b} och ${c}. Till efterrätt: ${state.sweet==='båda'?'både vanilj och choklad':state.sweet}.${state.music?' Musik: '+state.music+'.':''}`;
+}
 $('back').onclick=()=>show(2);
 $('copy').onclick=async()=>{
   try{await navigator.clipboard.writeText($('msg').textContent);$('copy').textContent='Kopierat! Klistra in det till mig ♥'}
@@ -255,7 +374,7 @@ async function send(){
   fallback(false);$('status').className='';$('status').textContent='Skickar…';
   let ok=false;
   try{
-    const body=JSON.stringify({date:state.date,time:state.time,name:state.name,k:word});
+    const body=JSON.stringify({date:state.date,time:state.time,name:state.name,k:word,food:state.food,sweet:state.sweet,music:state.music});
     const sum=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(body));
     const hash=[...new Uint8Array(sum)].map(x=>x.toString(16).padStart(2,'0')).join('');
     const res=await fetch('/api/send',{method:'POST',signal:ctl.signal,body,

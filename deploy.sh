@@ -9,7 +9,8 @@ ACCOUNT=$(aws sts get-caller-identity --query Account --output text)
 [ "$ACCOUNT" = 552687213402 ] || { echo "Wrong AWS account: $ACCOUNT"; exit 1; }
 out() { aws cloudformation describe-stacks --stack-name "$1" --query "Stacks[0].Outputs[?OutputKey=='$2'].OutputValue" --output text; }
 
-aws cloudformation deploy --stack-name date-invite --template-file template.yaml --capabilities CAPABILITY_IAM --no-fail-on-empty-changeset
+aws cloudformation deploy --stack-name date-invite --template-file template.yaml --capabilities CAPABILITY_IAM --no-fail-on-empty-changeset \
+  ${PHONE:+--parameter-overrides "NotifyPhone=$PHONE"}
 BUCKET=$(out date-invite BucketName); DISTRIBUTION=$(out date-invite DistributionId); URL=$(out date-invite Url)
 export BUCKET DISTRIBUTION
 ./publish.sh
