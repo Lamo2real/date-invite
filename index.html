@@ -18,7 +18,8 @@
 @font-face{font-family:Cormorant;font-style:italic;font-weight:500;src:url(/fonts/cormorant-italic.woff2) format("woff2");font-display:swap}
 :root{color-scheme:dark;--bg:#1c040d;--card:#360b1cee;--ink:#fff1f0;--soft:#ecc0c8;--rose:#cf2350;--blush:#ffb3c4;--line:#7a2a43}
 *{box-sizing:border-box}
-body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;background:radial-gradient(circle at 50% 12%,#7d1c38,#430c20 45%,var(--bg) 90%) fixed;color:var(--ink);font:17px/1.5 Georgia,serif;text-align:center;overflow-x:hidden}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{margin:0;min-height:100vh;min-height:100dvh;display:flex;align-items:center;justify-content:center;padding:clamp(12px,5vw,20px);background:radial-gradient(circle at 50% 12%,#7d1c38,#430c20 45%,var(--bg) 90%) fixed;color:var(--ink);font:17px/1.5 Georgia,serif;text-align:center;overflow-x:hidden}
 h1{overflow-wrap:anywhere;font-size:clamp(26px,7vw,36px);line-height:1.2;margin:8px 0 12px;font-weight:400;font-style:italic}
 p{margin:0 0 16px;color:var(--soft)}
 /* One pointer, always the arrow. What can be clicked grows a little instead. */
@@ -30,6 +31,7 @@ p{margin:0 0 16px;color:var(--soft)}
   .card:hover{z-index:2;box-shadow:0 10px 30px #000a,0 0 22px #ff5c8a66}
   #sweets .card:hover,input:hover{scale:1.025}
 }
+h1,p,label{text-wrap:balance}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -47,7 +49,7 @@ p{margin:0 0 16px;color:var(--soft)}
 <symbol id="i-petal" viewBox="0 0 24 24"><path fill="url(#blush)" d="M12 1.500C18 4 22 10 20 16c-1.500 4.500-6 6.500-9 6-5-.8-8-5-7-10.500C4.800 7 8 3 12 1.500z"/><path fill="none" stroke="#ffe0e6" stroke-opacity=".35" stroke-width=".6" d="M12 3c-2 5-2.500 11-1 18"/></symbol>
 </svg>
 <style>
-main{width:min(440px,100%);background:var(--card);border:1px solid var(--line);border-radius:28px;padding:32px 24px;box-shadow:0 24px 70px #000a,0 0 60px #ff5c8a22}
+main{width:min(440px,100%);background:var(--card);border:1px solid var(--line);border-radius:28px;padding:32px clamp(16px,6vw,24px);box-shadow:0 24px 70px #000a,0 0 60px #ff5c8a22}
 [hidden]{display:none!important}
 section{animation:in .5s ease both}
 @keyframes in{from{opacity:0;transform:translateY(14px)}}
@@ -62,7 +64,8 @@ button:focus-visible,.btn:focus-visible,input:focus-visible{outline:3px solid va
 @keyframes pulse{50%{box-shadow:0 0 0 10px #ff5c8a26,0 0 34px #ff5c8a88}}
 #no.run{position:fixed;z-index:5;margin:0;transition:left .18s,top .18s}
 label{display:block;text-align:left;margin:14px 0 4px;font-size:15px}
-input{width:100%;font:17px Georgia,serif;padding:12px;border-radius:14px;border:2px solid var(--line);background:#240611;color:var(--ink);min-height:50px}
+/* iPhones draw date and time fields wider than their box unless the native look is off. */
+input{-webkit-appearance:none;appearance:none;display:block;min-width:0;max-width:100%;margin:0;width:100%;font:17px Georgia,serif;padding:12px;border-radius:14px;border:2px solid var(--line);background:#240611;color:var(--ink);min-height:50px}
 main.wide{width:min(820px,100%)}
 body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:0;transition:opacity 1.2s;background:radial-gradient(circle at 50% 100%,#ffa64d66,#ff6b3526 38%,transparent 68%)}
 body.candle::before{opacity:1;animation:flicker 4s ease-in-out infinite}
@@ -75,23 +78,32 @@ body.candle::before{opacity:1;animation:flicker 4s ease-in-out infinite}
 .card img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .6s}
 .food{aspect-ratio:1/1}
 .food::after,.sweet::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 45%,#1c040de6)}
-.food b{position:absolute;z-index:1;left:12px;right:8px;bottom:9px;text-align:left;font-size:16px;font-style:italic;text-shadow:0 1px 6px #000}
+.food b{position:absolute;z-index:1;left:clamp(8px,2.8vw,12px);right:4px;bottom:9px;text-align:left;font-size:clamp(14px,3.9vw,16px);font-style:italic;text-shadow:0 1px 6px #000}
 .card .flag{position:absolute;z-index:1;top:10px;right:10px;width:30px;height:21px;border-radius:4px;border:1px solid #f3d9a4;box-shadow:0 2px 8px #0009}
 .food em{position:absolute;z-index:2;top:8px;left:8px;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font:700 18px Georgia,serif;color:#3b0a18;background:linear-gradient(135deg,#fff1cf,#e2b660);box-shadow:0 2px 10px #0009;transform:scale(0);transition:transform .3s cubic-bezier(.3,1.7,.5,1)}
 .card[aria-pressed=true]{border-color:#f0c878;box-shadow:0 0 0 2px #f0c878,0 0 26px #ff5c8a77}
 .card[aria-pressed=true] em{transform:none}.card[aria-pressed=true] img:not(.flag){transform:scale(1.06)}
 #foods.full .card[aria-pressed=false]{opacity:.45}
-#bar{position:sticky;bottom:8px;z-index:4;margin-top:16px;padding:12px 14px;border:1px solid var(--line);border-radius:20px;background:#2b0715f5;box-shadow:0 -6px 30px #000a}
-#ranks{list-style:none;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0;padding:0;font-size:14px;color:var(--soft)}
-#ranks li{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#ranks li.on{color:#ffe3ae}
+#bar{position:sticky;bottom:8px;z-index:4;margin-top:16px;padding:12px clamp(8px,3vw,14px);border:1px solid var(--line);border-radius:20px;background:#2b0715f5;box-shadow:0 -6px 30px #000a}
+#ranks{list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin:0;padding:0;font-size:clamp(11.5px,3.4vw,15px);line-height:1.3;color:var(--soft)}
+#ranks li{min-width:0;text-align:center}#ranks li.on{color:#ffe3ae}
+#ranks i{display:grid;place-items:center;width:24px;height:24px;margin:0 auto 3px;border:1px solid #f0d3a077;border-radius:50%;font:700 13px Georgia,serif;color:#f0d3a0}
+#ranks .on i{color:#3b0a18;background:linear-gradient(135deg,#fff1cf,#e2b660);border-color:transparent}
 #hint,#hint2{min-height:0;margin:6px 0 0;font-size:14px;color:var(--blush)}#hint:empty,#hint2:empty{display:none}
 .nav{display:flex;gap:10px;justify-content:center;align-items:center;margin-top:12px}
 .link{background:none;border-color:transparent;color:var(--blush);padding:13px 14px;text-decoration:underline;font-size:15px}
 button[aria-disabled=true]{opacity:.4}
+@media (max-height:480px) and (min-width:560px){ /* a phone on its side */
+  #bar{display:flex;flex-wrap:wrap;align-items:center;padding:8px 14px}
+  #ranks{flex:1;font-size:13px}#bar .nav{margin:0;gap:2px}#hint{order:3;width:100%}
+  #ranks li{display:flex;align-items:center;justify-content:center;gap:4px}#ranks i{margin:0;flex:none;width:20px;height:20px;font-size:12px}
+  #bar button{padding:9px 16px;font-size:15px}#bar .link{padding:9px 8px}
+}
 #sweets{display:grid;gap:12px;margin:18px 0}
 .sweet{height:128px;display:flex}.sweet.both img{width:50%}
 .sweet::after{background:linear-gradient(90deg,#1c040dd9,#1c040d73 55%,transparent)}
 .sweet span{position:absolute;z-index:1;left:18px;right:18px;bottom:14px;text-align:left;font-weight:400;font-size:15px;text-shadow:0 1px 6px #000}.sweet b{display:block;font-size:22px;font-style:italic}
+input::-webkit-date-and-time-value{text-align:left;margin:0;min-height:1.4em}
 #err{color:var(--blush);min-height:24px;margin:10px 0 0}
 </style>
 <main>
@@ -327,7 +339,7 @@ function celebrate(){
 
 function pretty(){
   const d=new Date(state.date+'T'+state.time);
-  return d.toLocaleDateString('sv-SE',{weekday:'long',day:'numeric',month:'long',year:'numeric'})+' kl. '+state.time;
+  return d.toLocaleDateString('sv-SE',{weekday:'long',day:'numeric',month:'long',year:'numeric'})+' kl.\u00a0'+state.time;
 }
 
 function show(n){
@@ -404,7 +416,7 @@ function drawFoods(){
     b.setAttribute('aria-pressed',i>=0);b.setAttribute('aria-label',cap(b.dataset.f)+(i>=0?', val '+(i+1):''));
     if(i>=0)b.querySelector('em').textContent=i+1;
   }
-  [...$('ranks').children].forEach((li,i)=>{const f=state.food[i];li.textContent=(i+1)+'. '+(f?cap(f):'…');li.classList.toggle('on',!!f)});
+  [...$('ranks').children].forEach((li,i)=>{const f=state.food[i];li.innerHTML=`<i>${i+1}</i>${f?cap(f):'…'}`;li.classList.toggle('on',!!f)});
   $('foods').classList.toggle('full',state.food.length===3);
   $('next').setAttribute('aria-disabled',state.food.length!==3);
 }
