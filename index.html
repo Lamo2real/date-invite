@@ -18,12 +18,25 @@ p{margin:0 0 16px;color:var(--soft)}
 </style>
 </head>
 <body>
+<!-- Icons: Phosphor (MIT) and the rose from Lucide (ISC). -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<defs><radialGradient id="blush" cx=".35" cy=".25" r=".9"><stop offset="0" stop-color="#ffc2cf"/><stop offset=".5" stop-color="#d9456a"/><stop offset="1" stop-color="#8e1535"/></radialGradient></defs>
+<symbol id="i-rose" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width=".7"><path d="M17 10h-1a4 4 0 1 1 4-4v.534"/><path d="M17 6h1a4 4 0 0 1 1.42 7.74l-2.29.87a6 6 0 0 1-5.339-10.68l2.069-1.31M4.5 17c2.8-.5 4.4 0 5.5.8s1.8 2.2 2.3 3.7c-2 .4-3.5.4-4.8-.3c-1.2-.6-2.3-1.9-3-4.2"/><path d="M9.77 12C4 15 2 22 2 22"/><circle cx="17" cy="8" r="2"/></g></symbol>
+<symbol id="i-tulip" viewBox="0 0 256 256"><path fill="currentColor" d="M208 52a83.5 83.5 0 0 0-37 8.62c-14.2-26.46-40-39.63-41.19-40.2a4 4 0 0 0-3.58 0c-1.14.57-27 13.74-41.19 40.2A83.5 83.5 0 0 0 48 52a4 4 0 0 0-4 4v40a84.1 84.1 0 0 0 80 83.9v45.63l-42.21-21.11a4 4 0 1 0-3.58 7.16l48 24a4 4 0 0 0 3.58 0l48-24a4 4 0 0 0-3.58-7.16L132 225.53V179.9A84.1 84.1 0 0 0 212 96V56a4 4 0 0 0-4-4m-80-23.44c5.91 3.37 25 15.45 36 35.93a84.46 84.46 0 0 0-36 45.92a84.46 84.46 0 0 0-36-45.92c11-20.42 30.1-32.55 36-35.93M52 96V60.1a76.11 76.11 0 0 1 72 75.9v35.9A76.11 76.11 0 0 1 52 96m152 0a76.11 76.11 0 0 1-72 75.9V136a76.11 76.11 0 0 1 72-75.9Z"/></symbol>
+<symbol id="i-music" viewBox="0 0 256 256"><path fill="currentColor" d="M210.46 20.85a4 4 0 0 0-3.43-.73l-128 32A4 4 0 0 0 76 56v118.87A32 32 0 1 0 84 196v-88.88l120-30v65.75a32 32 0 1 0 8 21.13V24a4 4 0 0 0-1.54-3.15M52 220a24 24 0 1 1 24-24a24 24 0 0 1-24 24m128-32a24 24 0 1 1 24-24a24 24 0 0 1-24 24M84 98.88V59.12l120-30v39.76Z"/></symbol>
+<symbol id="i-heart" viewBox="0 0 256 256"><path fill="currentColor" d="M178 44c-21.44 0-39.92 10.19-50 27.07C117.92 54.19 99.44 44 78 44a58.07 58.07 0 0 0-58 58c0 28.59 18 58.47 53.4 88.79a334 334 0 0 0 52.7 36.73a4 4 0 0 0 3.8 0a334 334 0 0 0 52.7-36.73C218 160.47 236 130.59 236 102a58.07 58.07 0 0 0-58-58m-50 175.42c-14-8-100-59.35-100-117.42a50.06 50.06 0 0 1 50-50c21.11 0 38.85 11.31 46.3 29.51a4 4 0 0 0 7.4 0C139.15 63.31 156.89 52 178 52a50.06 50.06 0 0 1 50 50c0 58-86 109.46-100 117.42"/></symbol>
+<symbol id="i-heart-full" viewBox="0 0 256 256"><path fill="currentColor" d="M240 102c0 70-103.79 126.66-108.21 129a8 8 0 0 1-7.58 0C119.79 228.66 16 172 16 102a62.07 62.07 0 0 1 62-62c20.65 0 38.73 8.88 50 23.89C139.27 48.88 157.35 40 178 40a62.07 62.07 0 0 1 62 62"/></symbol>
+<symbol id="i-sparkle" viewBox="0 0 256 256"><path fill="currentColor" d="m196.2 132.81l-53.36-19.65l-19.65-53.36a11.93 11.93 0 0 0-22.38 0l-19.65 53.36l-53.36 19.65a11.93 11.93 0 0 0 0 22.38l53.36 19.65l19.65 53.36a11.93 11.93 0 0 0 22.38 0l19.65-53.36l53.36-19.65a11.93 11.93 0 0 0 0-22.38m-2.77 14.87L138.35 168a4 4 0 0 0-2.37 2.37l-20.3 55.08a3.92 3.92 0 0 1-7.36 0L88 170.35a4 4 0 0 0-2.35-2.35l-55.08-20.3a3.92 3.92 0 0 1 0-7.36L85.65 120a4 4 0 0 0 2.35-2.35l20.3-55.08a3.92 3.92 0 0 1 7.36 0L136 117.65a4 4 0 0 0 2.37 2.37l55.08 20.3a3.92 3.92 0 0 1 0 7.36ZM148 40a4 4 0 0 1 4-4h20V16a4 4 0 0 1 8 0v20h20a4 4 0 0 1 0 8h-20v20a4 4 0 0 1-8 0V44h-20a4 4 0 0 1-4-4m96 48a4 4 0 0 1-4 4h-12v12a4 4 0 0 1-8 0V92h-12a4 4 0 0 1 0-8h12V72a4 4 0 0 1 8 0v12h12a4 4 0 0 1 4 4"/></symbol>
+<symbol id="i-check" viewBox="0 0 256 256"><path fill="currentColor" d="m228.24 76.24l-128 128a6 6 0 0 1-8.48 0l-56-56a6 6 0 0 1 8.48-8.48L96 191.51L219.76 67.76a6 6 0 0 1 8.48 8.48"/></symbol>
+<symbol id="i-petal" viewBox="0 0 24 24"><path fill="url(#blush)" d="M12 1.500C18 4 22 10 20 16c-1.500 4.500-6 6.500-9 6-5-.8-8-5-7-10.500C4.800 7 8 3 12 1.500z"/><path fill="none" stroke="#ffe0e6" stroke-opacity=".35" stroke-width=".6" d="M12 3c-2 5-2.500 11-1 18"/></symbol>
+</svg>
 <style>
 main{width:min(440px,100%);background:var(--card);border:1px solid var(--line);border-radius:28px;padding:32px 24px;box-shadow:0 24px 70px #000a,0 0 60px #ff5c8a22}
 [hidden]{display:none!important}
 section{animation:in .5s ease both}
 @keyframes in{from{opacity:0;transform:translateY(14px)}}
-.big{font-size:64px;line-height:1}
+.icon{display:block;width:84px;height:84px;margin:0 auto 6px;color:#f0d3a0}
+.tick{width:1.1em;height:1.1em;vertical-align:-.15em;margin-right:6px}
 .row{display:flex;gap:14px;justify-content:center;margin-top:24px;min-height:52px}
 button,.btn{font:600 17px Georgia,serif;border-radius:99px;padding:13px 30px;border:2px solid var(--rose);cursor:pointer;background:var(--rose);color:#fff;text-decoration:none;display:inline-block;touch-action:manipulation}
 button:focus-visible,.btn:focus-visible,input:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
@@ -39,8 +52,8 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;op
 body.candle::before{opacity:1;animation:flicker 4s ease-in-out infinite}
 @keyframes flicker{0%,100%{opacity:1}22%{opacity:.78}37%{opacity:.95}58%{opacity:.7}76%{opacity:.92}}
 #steps{display:flex;gap:10px;justify-content:center;margin-bottom:14px}
-#steps i{font-style:normal;color:#ffb3c455;transition:color .4s,transform .4s}#steps i::before{content:"♥"}
-#steps i.on{color:#ff5c8a;transform:scale(1.25)}
+#steps svg{width:20px;height:20px;color:#f0d3a0;opacity:.45;transition:opacity .4s,transform .4s}#steps .full{opacity:0;transition:opacity .4s}
+#steps .on{opacity:1;color:#e0587c;transform:scale(1.15)}#steps .on .full{opacity:1}
 #foods{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(140px,45%),1fr));gap:10px}
 .card{position:relative;overflow:hidden;padding:0;border:1px solid var(--line);border-radius:18px;background:#240611;color:#fff;transition:transform .25s,opacity .25s,box-shadow .25s,border-color .25s}
 .card img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .6s}
@@ -66,16 +79,16 @@ button:disabled{opacity:.4;cursor:default}
 #err{color:var(--blush);min-height:24px;margin:10px 0 0}
 </style>
 <main>
-  <div id="steps" aria-hidden="true" hidden><i></i><i></i><i></i><i></i></div>
+  <div id="steps" aria-hidden="true" hidden><svg><use href="#i-heart"/><use class="full" href="#i-heart-full"/></svg><svg><use href="#i-heart"/><use class="full" href="#i-heart-full"/></svg><svg><use href="#i-heart"/><use class="full" href="#i-heart-full"/></svg><svg><use href="#i-heart"/><use class="full" href="#i-heart-full"/></svg></div>
   <section id="s1">
-    <div class="big" aria-hidden="true">🌹</div>
+    <svg class="icon" aria-hidden="true"><use href="#i-rose"/></svg>
     <h1 id="ask">Vill du gå på dejt med mig?</h1>
     <div class="row"><button id="yes">Ja</button><button id="no" class="ghost">Nej</button></div>
     <p id="tease" aria-live="polite" style="margin:18px 0 0;min-height:26px"></p>
   </section>
 
   <section id="s2" hidden>
-    <div class="big" aria-hidden="true">💐</div>
+    <svg class="icon" aria-hidden="true"><use href="#i-tulip"/></svg>
     <h1 id="good">Bra svar. När får jag ha dig för mig själv?</h1>
     <form id="form" novalidate>
       <label for="date">Datum</label><input type="date" id="date" required>
@@ -107,7 +120,7 @@ button:disabled{opacity:.4;cursor:default}
   </section>
 
   <section id="s5" hidden>
-    <div class="big" aria-hidden="true">🎶</div>
+    <svg class="icon" aria-hidden="true"><use href="#i-music"/></svg>
     <h1 id="tune">Vilken låt ska spela när våra blickar möts?</h1>
     <form id="musicform">
       <label for="music">Din favoritartist, favoritlåt eller den du spelar om och om igen</label>
@@ -118,7 +131,7 @@ button:disabled{opacity:.4;cursor:default}
 
   <section id="s6" hidden>
     <style>
-    svg{width:210px;max-width:70%;overflow:visible}
+    #s6>svg{width:210px;max-width:70%;overflow:visible}
     .tail{transform-origin:150px 150px;animation:wag .35s ease-in-out infinite alternate}
     @keyframes wag{from{transform:rotate(-12deg)}to{transform:rotate(18deg)}}
     .dog{transform-origin:100px 190px;animation:dance 1.2s ease-in-out infinite}
@@ -169,10 +182,10 @@ button:disabled{opacity:.4;cursor:default}
 </main>
 
 <style>
-.bloom,.spark{position:fixed;pointer-events:none;line-height:1}
+.bloom,.spark{color:#f0d3a0;position:fixed;pointer-events:none;line-height:1}
 .bloom{z-index:20;width:80px;height:80px;margin:-40px 0 0 -40px}
-.spark{z-index:21;margin:-.5em 0 0 -.5em}
-#s6.glow svg{animation:glow 1.6s ease-in-out infinite alternate}
+.spark{z-index:21;margin:-14px 0 0 -14px;color:#f0d3a0}
+#s6.glow>svg{animation:glow 1.6s ease-in-out infinite alternate}
 @keyframes glow{from{filter:drop-shadow(0 0 4px #ff8fb055)}to{filter:drop-shadow(0 0 22px #ff5c8acc)}}
 .petal{position:fixed;top:-40px;pointer-events:none;animation:fall linear forwards;z-index:10}
 @keyframes fall{to{transform:translate(var(--x),110vh) rotate(420deg)}}
@@ -209,12 +222,13 @@ no.addEventListener('pointerdown',jump);
 no.addEventListener('touchstart',e=>e.preventDefault(),{passive:false});
 no.addEventListener('click',jump);
 
+const icon=i=>`<svg style="display:block;width:100%;height:100%;max-width:none"><use href="#${i}"/></svg>`;
 function petals(n){
   for(let i=0;i<n;i++){
     const p=document.createElement('span');
     p.className='petal';p.setAttribute('aria-hidden','true');
-    p.textContent=['🌹','🌸','🌷','❤️','💕','🌺'][i%6];
-    p.style.left=Math.random()*95+'vw';p.style.fontSize=16+Math.random()*18+'px';
+    p.innerHTML=icon('i-petal');
+    p.style.left=Math.random()*95+'vw';p.style.width=p.style.height=12+Math.random()*16+'px';
     p.style.setProperty('--x',(Math.random()*120-60)+'px');
     p.style.animationDuration=3+Math.random()*4+'s';p.style.animationDelay=Math.random()*2+'s';
     p.onanimationend=()=>p.remove();
@@ -226,7 +240,7 @@ function petals(n){
 let busy=false;
 function celebrate(){
   if(busy)return;
-  if(matchMedia('(prefers-reduced-motion:reduce)').matches||!document.body.animate)return show(3);
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches||!document.body.animate)return show(6);
   busy=true;
   const r=$('confirm').getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;
   const heart=document.createElement('div');
@@ -238,11 +252,11 @@ function celebrate(){
     {transform:'scale(0)'},{transform:'scale(1.6)',offset:.25},{transform:'scale(1.2)',offset:.4},{transform:'scale(1.9)',offset:.55},
     {transform:`translate(${cx}px,${cy}px) scale(${big})`}
   ],{duration:1300,easing:'ease-in-out',fill:'forwards'});
-  const set=['💖','💋','✨','🌹','😍','💋','🌸'];
+  const set=['i-petal','i-sparkle','i-petal','i-heart'];
   const burst=(bx,by,n,far)=>{for(let i=0;i<n;i++){
     const s=document.createElement('span'),ang=i/n*Math.PI*2+Math.random()*.4,d=far*(.5+Math.random()*.6);
-    s.className='spark';s.setAttribute('aria-hidden','true');s.textContent=set[i%set.length];
-    s.style.left=bx+'px';s.style.top=by+'px';s.style.fontSize=18+Math.random()*20+'px';document.body.appendChild(s);
+    s.className='spark';s.setAttribute('aria-hidden','true');s.innerHTML=icon(set[i%set.length]);
+    s.style.left=bx+'px';s.style.top=by+'px';s.style.width=s.style.height=18+Math.random()*20+'px';document.body.appendChild(s);
     const a=s.animate([{transform:'scale(0)',opacity:1},{transform:`translate(${Math.cos(ang)*d}px,${Math.sin(ang)*d}px) scale(1.2)`,opacity:1,offset:.6},
       {transform:`translate(${Math.cos(ang)*d*1.15}px,${Math.sin(ang)*d*1.15+60}px) scale(.6) rotate(90deg)`,opacity:0}],{duration:1500+Math.random()*700,easing:'cubic-bezier(.15,.7,.3,1)',fill:'both'});
     a.onfinish=()=>s.remove();
@@ -273,7 +287,7 @@ function show(n){
   clearInterval(rain);
   if(n===6){
     $('when').textContent=pretty().replace(/ \d{4} /,' ');
-    const m="Ja, jag vill gärna gå på dejt med dig! 🌹 "+pretty()+". "+menu()+(state.name?" "+state.name:"");
+    const m="Ja, jag vill gärna gå på dejt med dig! "+pretty()+". "+menu()+(state.name?" "+state.name:"");
     $('msg').textContent=m;
     $('wa').href='https://wa.me/?text='+encodeURIComponent(m);
     petals(28);rain=setInterval(()=>petals(2),1800);
@@ -359,7 +373,7 @@ function menu(){
 }
 $('back').onclick=()=>show(2);
 $('copy').onclick=async()=>{
-  try{await navigator.clipboard.writeText($('msg').textContent);$('copy').textContent='Kopierat! Klistra in det till mig ♥'}
+  try{await navigator.clipboard.writeText($('msg').textContent);$('copy').textContent='Kopierat! Klistra in det till mig'}
   catch{$('copy').textContent='Markera texten nedan och kopiera den'}
 };
 
@@ -382,7 +396,8 @@ async function send(){
   }catch{}
   clearTimeout(timer);
   if(id!==sending)return;
-  $('status').textContent=ok?'✓ Bekräftat. Vi ses snart.':"Nästan klart. Ett tryck här så når det mig:";
+  $('status').textContent=ok?'Bekräftat. Vi ses snart.':"Nästan klart. Ett tryck här så når det mig:";
+  if(ok)$('status').insertAdjacentHTML('afterbegin','<svg class="tick" aria-hidden="true"><use href="#i-check"/></svg>');
   $('status').className=ok?'done':'';
   fallback(!ok);
 }
