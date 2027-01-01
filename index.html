@@ -209,13 +209,10 @@ button[aria-disabled=true]{opacity:.4}
 <script>
 const $=id=>document.getElementById(id);
 
-// Click sounds, the same as in the home app but quieter: "Screen Tap" for a click and "Double Buzz" for one that fails.
+// The click sound, the home app's "Screen Tap" but quieter. A click that fails makes no sound of its own.
 // Made live, no files. Only clicks are listened to, and a scroll is never a click.
-const SOUNDS={
-  tap:[{wave:'sine',freq:1200,at:0,dur:.035,gain:.5},{wave:'noise',freq:3000,at:0,dur:.012,gain:.3}],
-  error:[{wave:'square',freq:150,at:0,dur:.08,gain:.3},{wave:'square',freq:150,at:.11,dur:.1,gain:.3}]
-};
-let audio,latest,latestAt=-1e9;
+const TAP=[{wave:'sine',freq:1200,at:0,dur:.035,gain:.5},{wave:'noise',freq:3000,at:0,dur:.012,gain:.3}];
+let audio,latest;
 const unlock=()=>{
   try{
     audio=audio||new (window.AudioContext||window.webkitAudioContext)();
@@ -223,15 +220,14 @@ const unlock=()=>{
   }catch{}
   return audio;
 };
-function sound(name){
+function tap(){
   try{
-    const ac=unlock(),now=performance.now();
+    const ac=unlock();
     if(!ac)return;
-    // A click that fails straight away is only a buzz: the buzz takes the tap's place.
-    if(latest&&(now-latestAt<100||ac.state!=='running'))latest.disconnect();
-    const master=latest=ac.createGain();latestAt=now;
+    if(latest&&ac.state!=='running')latest.disconnect(); // only the last tap waits for the browser
+    const master=latest=ac.createGain();
     master.gain.value=.25;master.connect(ac.destination);
-    for(const l of SOUNDS[name]){
+    for(const l of TAP){
       const start=ac.currentTime+.02+l.at,end=start+l.dur,env=ac.createGain();let src;
       env.gain.setValueAtTime(.0001,start);
       env.gain.exponentialRampToValueAtTime(l.gain,start+Math.min(.002,l.dur/4));
@@ -251,7 +247,7 @@ function sound(name){
 addEventListener('touchend',unlock,{capture:true,passive:true}); // iPhones start audio only inside a touch
 addEventListener('click',e=>{
   const c=e.target.closest&&e.target.closest('button,a[href],input');
-  if(c&&c.id!=='no')sound(c.getAttribute('aria-disabled')==='true'?'error':'tap');
+  if(c&&c.id!=='no'&&c.getAttribute('aria-disabled')!=='true')tap();
 },true);
 const no=$('no'),yes=$('yes');
 const lines=["Försiktigt. Jag gillar utmaningar.","Så nära. Ditt leende avslöjade dig.","Svårflörtad? Det klär dig.","Till och med knappen vill att vi äter middag.","Jag har tålamod. Du är värd det.","Ett ja skulle klä dig så bra."];
@@ -259,7 +255,6 @@ let tries=0,state={step:1,name:'',date:'',time:'',food:[],sweet:'',music:''},rai
 
 function jump(e){
   e.preventDefault();
-  if(e.type!=='pointerenter')sound('error');
   if(!no.classList.contains('run')){
     const r=no.getBoundingClientRect(),gap=document.createElement('span');
     gap.style.width=r.width+'px';no.after(gap);
@@ -375,8 +370,8 @@ $('time').oninput=e=>{state.time=e.target.value;$('err').textContent=''};
 $('form').onsubmit=e=>{
   e.preventDefault();
   state.date=$('date').value;state.time=$('time').value;
-  if(!state.date||!state.time)return sound('error'),$('err').textContent='Jag behöver både en dag och en tid, vackra du.';
-  if(new Date(state.date+'T'+state.time)<new Date())return sound('error'),$('err').textContent='Den stunden har redan passerat. Välj en som ligger framför oss.';
+  if(!state.date||!state.time)return $('err').textContent='Jag behöver både en dag och en tid, vackra du.';
+  if(new Date(state.date+'T'+state.time)<new Date())return $('err').textContent='Den stunden har redan passerat. Välj en som ligger framför oss.';
   $('err').textContent='';show(3);petals(8);
 };
 
@@ -400,7 +395,7 @@ function pick(f){
   $('hint').textContent='';
   if(i>=0)state.food.splice(i,1);
   else if(state.food.length<3)state.food.push(f);
-  else sound('error'),$('hint').textContent='Tre är redan valda. Tryck på en av dem för att byta.';
+  else $('hint').textContent='Tre är redan valda. Tryck på en av dem för att byta.';
   drawFoods();
 }
 function drawFoods(){
@@ -474,7 +469,6 @@ async function send(){
   if(id!==sending)return;
   $('status').textContent=ok?'Bekräftat. Vi ses snart.':'Det gick inte att skicka. Kolla din uppkoppling.';
   if(ok)$('status').insertAdjacentHTML('afterbegin','<svg class="tick" aria-hidden="true"><use href="#i-check"/></svg>');
-  else sound('error');
   $('status').className=ok?'done':'';
   $('retryrow').hidden=ok;$('calrow').hidden=!ok;
 }
