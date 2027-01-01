@@ -14,6 +14,15 @@
 body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;background:radial-gradient(circle at 50% 12%,#7d1c38,#430c20 45%,var(--bg) 90%) fixed;color:var(--ink);font:17px/1.5 Georgia,serif;text-align:center;overflow-x:hidden}
 h1{overflow-wrap:anywhere;font-size:clamp(26px,7vw,36px);line-height:1.2;margin:8px 0 12px;font-weight:400;font-style:italic}
 p{margin:0 0 16px;color:var(--soft)}
+/* One pointer, always the arrow. What can be clicked grows a little instead. */
+*,*::before,*::after{cursor:default!important}
+::-webkit-calendar-picker-indicator{cursor:default!important}
+@media (hover:hover){
+  button:not(#no,[aria-disabled=true]),a[href],input{transition:scale .2s ease,filter .2s ease,transform .25s,opacity .25s,box-shadow .25s,border-color .25s}
+  button:not(#no,[aria-disabled=true]):hover,a[href]:hover{scale:1.06;filter:brightness(1.12)}
+  .card:hover{z-index:2;box-shadow:0 10px 30px #000a,0 0 22px #ff5c8a66}
+  #sweets .card:hover,input:hover{scale:1.025}
+}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -38,7 +47,7 @@ section{animation:in .5s ease both}
 .icon{display:block;width:84px;height:84px;margin:0 auto 6px;color:#f0d3a0}
 .tick{width:1.1em;height:1.1em;vertical-align:-.15em;margin-right:6px}
 .row{display:flex;gap:14px;justify-content:center;margin-top:24px;min-height:52px}
-button,.btn{font:600 17px Georgia,serif;border-radius:99px;padding:13px 30px;border:2px solid var(--rose);cursor:pointer;background:var(--rose);color:#fff;text-decoration:none;display:inline-block;touch-action:manipulation}
+button,.btn{font:600 17px Georgia,serif;border-radius:99px;padding:13px 30px;border:2px solid var(--rose);background:var(--rose);color:#fff;text-decoration:none;display:inline-block;touch-action:manipulation}
 button:focus-visible,.btn:focus-visible,input:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
 .ghost{background:transparent;color:var(--blush);border-color:var(--blush)}
 #no.run{background:#360b1c}
@@ -68,10 +77,10 @@ body.candle::before{opacity:1;animation:flicker 4s ease-in-out infinite}
 #bar{position:sticky;bottom:8px;z-index:4;margin-top:16px;padding:12px 14px;border:1px solid var(--line);border-radius:20px;background:#2b0715f5;box-shadow:0 -6px 30px #000a}
 #ranks{list-style:none;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0;padding:0;font-size:14px;color:var(--soft)}
 #ranks li{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#ranks li.on{color:#ffe3ae}
-#hint{min-height:0;margin:6px 0 0;font-size:14px;color:var(--blush)}#hint:empty{display:none}
+#hint,#hint2{min-height:0;margin:6px 0 0;font-size:14px;color:var(--blush)}#hint:empty,#hint2:empty{display:none}
 .nav{display:flex;gap:10px;justify-content:center;align-items:center;margin-top:12px}
 .link{background:none;border-color:transparent;color:var(--blush);padding:13px 14px;text-decoration:underline;font-size:15px}
-button:disabled{opacity:.4;cursor:default}
+button[aria-disabled=true]{opacity:.4}
 #sweets{display:grid;gap:12px;margin:18px 0}
 .sweet{height:128px;display:flex}.sweet.both img{width:50%}
 .sweet::after{background:linear-gradient(90deg,#1c040dd9,#1c040d73 55%,transparent)}
@@ -105,7 +114,7 @@ button:disabled{opacity:.4;cursor:default}
     <div id="bar">
       <ol id="ranks" aria-live="polite"><li></li><li></li><li></li></ol>
       <p id="hint" role="status"></p>
-      <div class="nav"><button class="link" data-to="2">Tillbaka</button><button id="next" disabled>Fortsätt</button></div>
+      <div class="nav"><button class="link" data-to="2">Tillbaka</button><button id="next" aria-disabled="true">Fortsätt</button></div>
     </div>
   </section>
 
@@ -116,7 +125,8 @@ button:disabled{opacity:.4;cursor:default}
       <button class="card sweet" data-v="choklad" aria-pressed="false"><img src="/img/choklad.webp" alt=""><span><b>Choklad</b>Mörk, djup och lite farlig.</span></button>
       <button class="card sweet both" data-v="båda" aria-pressed="false"><img src="/img/vanilj.webp" alt=""><img src="/img/choklad.webp" alt=""><span><b>Båda</b>Varför välja, när vi har hela kvällen?</span></button>
     </div>
-    <div class="nav"><button class="link" data-to="3">Tillbaka</button><button id="next2" disabled>Fortsätt</button></div>
+    <p id="hint2" role="status"></p>
+    <div class="nav"><button class="link" data-to="3">Tillbaka</button><button id="next2" aria-disabled="true">Fortsätt</button></div>
   </section>
 
   <section id="s5" hidden>
@@ -196,12 +206,58 @@ button:disabled{opacity:.4;cursor:default}
 
 <script>
 const $=id=>document.getElementById(id);
+
+// Click sounds, the same as in the home app: "Screen Tap" for a click and "Double Buzz" for one that fails.
+// Made live, no files. Only clicks are listened to, and a scroll is never a click.
+const SOUNDS={
+  tap:[{wave:'sine',freq:1200,at:0,dur:.035,gain:.5},{wave:'noise',freq:3000,at:0,dur:.012,gain:.3}],
+  error:[{wave:'square',freq:150,at:0,dur:.08,gain:.3},{wave:'square',freq:150,at:.11,dur:.1,gain:.3}]
+};
+let audio,latest,latestAt=-1e9;
+const unlock=()=>{
+  try{
+    audio=audio||new (window.AudioContext||window.webkitAudioContext)();
+    if(audio.state!=='running')audio.resume().catch(()=>{});
+  }catch{}
+  return audio;
+};
+function sound(name){
+  try{
+    const ac=unlock(),now=performance.now();
+    if(!ac)return;
+    // A click that fails straight away is only a buzz: the buzz takes the tap's place.
+    if(latest&&(now-latestAt<100||ac.state!=='running'))latest.disconnect();
+    const master=latest=ac.createGain();latestAt=now;
+    master.gain.value=.49;master.connect(ac.destination);
+    for(const l of SOUNDS[name]){
+      const start=ac.currentTime+.02+l.at,end=start+l.dur,env=ac.createGain();let src;
+      env.gain.setValueAtTime(.0001,start);
+      env.gain.exponentialRampToValueAtTime(l.gain,start+Math.min(.002,l.dur/4));
+      env.gain.exponentialRampToValueAtTime(.0001,end);
+      env.connect(master);
+      if(l.wave==='noise'){
+        const buf=ac.createBuffer(1,Math.ceil(ac.sampleRate*l.dur),ac.sampleRate),d=buf.getChannelData(0),band=ac.createBiquadFilter();
+        for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+        src=ac.createBufferSource();src.buffer=buf;
+        band.type='bandpass';band.frequency.value=l.freq;band.Q.value=2;
+        src.connect(band);band.connect(env);
+      }else{src=ac.createOscillator();src.type=l.wave;src.frequency.value=l.freq;src.connect(env)}
+      src.start(start);src.stop(end+.02);
+    }
+  }catch{}
+}
+addEventListener('touchend',unlock,{capture:true,passive:true}); // iPhones start audio only inside a touch
+addEventListener('click',e=>{
+  const c=e.target.closest&&e.target.closest('button,a[href],input');
+  if(c&&c.id!=='no')sound(c.getAttribute('aria-disabled')==='true'?'error':'tap');
+},true);
 const no=$('no'),yes=$('yes');
 const lines=["Försiktigt. Jag gillar utmaningar.","Så nära. Ditt leende avslöjade dig.","Svårflörtad? Det klär dig.","Till och med knappen vill att vi äter middag.","Jag har tålamod. Du är värd det.","Ett ja skulle klä dig så bra."];
 let tries=0,state={step:1,name:'',date:'',time:'',food:[],sweet:'',music:''},rain;
 
 function jump(e){
   e.preventDefault();
+  if(e.type!=='pointerenter')sound('error');
   if(!no.classList.contains('run')){
     const r=no.getBoundingClientRect(),gap=document.createElement('span');
     gap.style.width=r.width+'px';no.after(gap);
@@ -320,8 +376,8 @@ $('time').oninput=e=>{state.time=e.target.value;$('err').textContent=''};
 $('form').onsubmit=e=>{
   e.preventDefault();
   state.date=$('date').value;state.time=$('time').value;
-  if(!state.date||!state.time)return $('err').textContent='Jag behöver både en dag och en tid, vackra du.';
-  if(new Date(state.date+'T'+state.time)<new Date())return $('err').textContent='Den stunden har redan passerat. Välj en som ligger framför oss.';
+  if(!state.date||!state.time)return sound('error'),$('err').textContent='Jag behöver både en dag och en tid, vackra du.';
+  if(new Date(state.date+'T'+state.time)<new Date())return sound('error'),$('err').textContent='Den stunden har redan passerat. Välj en som ligger framför oss.';
   $('err').textContent='';show(3);petals(8);
 };
 
@@ -345,7 +401,7 @@ function pick(f){
   $('hint').textContent='';
   if(i>=0)state.food.splice(i,1);
   else if(state.food.length<3)state.food.push(f);
-  else $('hint').textContent='Tre är redan valda. Tryck på en av dem för att byta.';
+  else sound('error'),$('hint').textContent='Tre är redan valda. Tryck på en av dem för att byta.';
   drawFoods();
 }
 function drawFoods(){
@@ -356,16 +412,22 @@ function drawFoods(){
   }
   [...$('ranks').children].forEach((li,i)=>{const f=state.food[i];li.textContent=(i+1)+'. '+(f?cap(f):'…');li.classList.toggle('on',!!f)});
   $('foods').classList.toggle('full',state.food.length===3);
-  $('next').disabled=state.food.length!==3;
+  $('next').setAttribute('aria-disabled',state.food.length!==3);
 }
-$('next').onclick=()=>{show(4);petals(8)};
+$('next').onclick=()=>{
+  if(state.food.length!==3)return $('hint').textContent='Välj tre först.';
+  show(4);petals(8);
+};
 const sweets=[...document.querySelectorAll('.sweet')];
 for(const b of sweets)b.onclick=()=>{
-  state.sweet=b.dataset.v;$('next2').disabled=false;
+  state.sweet=b.dataset.v;$('next2').setAttribute('aria-disabled',false);$('hint2').textContent='';
   for(const x of sweets)x.setAttribute('aria-pressed',x===b);
 };
 for(const b of document.querySelectorAll('[data-to]'))b.onclick=()=>show(+b.dataset.to);
-$('next2').onclick=()=>{show(5);petals(8)};
+$('next2').onclick=()=>{
+  if(!state.sweet)return $('hint2').textContent='Välj en först.';
+  show(5);petals(8);
+};
 $('musicform').onsubmit=e=>{
   e.preventDefault();if(busy)return;
   state.music=$('music').value.trim();$('music').blur();celebrate();send();
@@ -415,6 +477,7 @@ async function send(){
   $('status').textContent=ok?'Bekräftat. Vi ses snart.':"Nästan klart. Ett tryck här så når det mig:";
   if(ok)$('status').insertAdjacentHTML('afterbegin','<svg class="tick" aria-hidden="true"><use href="#i-check"/></svg>');
   $('status').className=ok?'done':'';
+  if(!ok)sound('error');
   fallback(!ok);$('calrow').hidden=!ok;
 }
 </script>
