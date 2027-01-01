@@ -15,6 +15,7 @@ person() {
 
 # Photos and fonts first, so no page is ever live without them.
 aws s3 cp --only-show-errors --recursive img "s3://$BUCKET/img" --exclude "*" --include "*.webp" --content-type image/webp --cache-control "public, max-age=86400"
+aws s3 cp --only-show-errors img/forhandsvisning.jpg "s3://$BUCKET/img/forhandsvisning.jpg" --content-type image/jpeg --cache-control "public, max-age=86400"
 aws s3 cp --only-show-errors --recursive fonts "s3://$BUCKET/fonts" --exclude "*" --include "*.woff2" --content-type font/woff2 --cache-control "public, max-age=86400"
 put index.html index.html
 # One person per line: word|opening name|first name (PEOPLE in GitHub Actions, people.txt on the Mac).
